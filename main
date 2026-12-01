@@ -1,0 +1,199 @@
+HTML: <!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Restaurant Table Reservation</title>
+
+<style>
+
+  body { font-family: Arial, sans-serif; max-width: 720px; margin: 24px auto; padding: 0 16px; color: #222; }
+
+  h1 { font-size: 1.5rem; }
+
+  section { border: 1px solid #ccc; border-radius: 6px; padding: 16px; margin-bottom: 20px; }
+
+  h2 { font-size: 1.15rem; margin-top: 0; }
+
+  label { display: block; margin: 8px 0 4px; }
+
+  input, select, button { font-size: 1rem; padding: 6px; }
+
+  button { margin-top: 10px; cursor: pointer; }
+
+  .table-option { display: block; margin: 4px 0; }
+
+  .msg { margin-top: 10px; padding: 8px; border-radius: 4px; }
+
+  .error { background: #fde2e2; color: #8a1c1c; }
+
+  .ok { background: #e2f5e5; color: #1c5e2a; }
+
+  .hidden { display: none; }
+
+</style>
+
+</head>
+
+<body>
+
+<h1>Restaurant Table Reservation</h1>
+
+<section id="customer">
+
+  <h2>Customer view</h2>
+
+  <label for="date">Date</label>
+
+  <input type="date" id="date">
+
+  <label for="time">Time</label>
+
+  <select id="time">
+
+    <option>18:00</option>
+
+    <option selected>19:00</option>
+
+    <option>20:00</option>
+
+  </select>
+
+  <label for="guests">Number of guests</label>
+
+  <input type="number" id="guests" min="1" max="6" value="4">
+
+  <br>
+
+  <button type="button" id="showBtn">Show free tables</button>
+
+  <div id="tablesBox" class="hidden">
+
+    <h3>Free tables</h3>
+
+    <div id="tableList"></div>
+
+    <div id="detailsBox">
+
+      <label for="name">Name</label>
+
+      <input type="text" id="name">
+
+      <label for="phone">Phone number</label>
+
+      <input type="tel" id="phone">
+
+      <br>
+
+      <button type="button" id="reserveBtn">Reserve</button>
+
+    </div>
+
+  </div>
+
+  <div id="customerMsg"></div>
+
+</section>
+
+<section id="waiter">
+
+  <h2>Waiter view</h2>
+
+  <label for="lookupId">Reservation ID</label>
+
+  <input type="text" id="lookupId" placeholder="R-1">
+
+  <button type="button" id="lookupBtn">Look up</button>
+
+  <div id="waiterMsg"></div>
+
+</section>
+
+<script>
+
+  // Seed data
+
+  const tables = [
+
+    { id: "T1", seats: 2 },
+
+    { id: "T2", seats: 2 },
+
+    { id: "T3", seats: 4 },
+
+    { id: "T4", seats: 4 },
+
+    { id: "T5", seats: 6 }
+
+  ];
+
+  const reservations = [];   // in-memory store
+
+  let nextId = 1;            // counter for unique IDs
+
+  const $ = id => document.getElementById(id);
+
+  $("date").valueAsDate = new Date();
+
+  function currentSlot() {
+
+    return { date: $("date").value, time: $("time").value, guests: parseInt($("guests").value, 10) };
+
+  }
+
+  // A table is suitable if it has enough seats and no reservation for the same date and time
+
+  function freeTables(date, time, guests) {
+
+    return tables.filter(t =>
+
+      t.seats >= guests &&
+
+      !reservations.some(r => r.table === t.id && r.date === date && r.time === time)
+
+    );
+
+  }
+
+  function showMsg(el, text, type) {
+
+    el.className = "msg " + type;
+
+    el.textContent = text;
+
+  }
+
+  function renderTables() {
+
+    const { date, time, guests } = currentSlot();
+
+    $("customerMsg").className = ""; $("customerMsg").textContent = "";
+
+    if (!date || !guests || guests < 1) {
+
+      showMsg($("customerMsg"), "Please enter a date and a valid number of guests.", "error");
+
+      $("tablesBox").classList.add("hidden");
+
+      return;
+
+    }
+
+    const free = freeTables(date, time, guests);
+
+    const list = $("tableList");
+
+    list.innerHTML = "";
+
+    $("tablesBox").classList.remove("hidden");
+
+    if (free.length === 0) {
+
+      list.textContent = "No free table for this slot.";
+
+      $
