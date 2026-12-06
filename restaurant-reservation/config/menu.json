@@ -1,0 +1,94 @@
+{
+  "categories": [
+    { "id": "starters", "name": { "en": "Starters", "de": "Vorspeisen" } },
+    { "id": "mains", "name": { "en": "Main courses", "de": "Hauptgerichte" } },
+    { "id": "desserts", "name": { "en": "Desserts", "de": "Desserts" } },
+    { "id": "drinks", "name": { "en": "Drinks", "de": "Getränke" } }
+  ],
+  "items": [
+    {
+      "id": "bruschetta", "category": "starters", "priceCents": 690, "diet": "vegan", "available": true,
+      "allergens": ["gluten"],
+      "name": { "en": "Tomato bruschetta", "de": "Bruschetta mit Tomaten" },
+      "description": { "en": "Toasted bread, tomatoes, garlic, basil", "de": "Geröstetes Brot, Tomaten, Knoblauch, Basilikum" }
+    },
+    {
+      "id": "pumpkin-soup", "category": "starters", "priceCents": 590, "diet": "vegetarian", "available": true,
+      "allergens": ["celery", "milk"],
+      "name": { "en": "Pumpkin soup", "de": "Kürbissuppe" },
+      "description": { "en": "With a dash of cream", "de": "Mit einem Schuss Sahne" }
+    },
+    {
+      "id": "mixed-salad", "category": "starters", "priceCents": 750, "diet": "vegan", "available": true,
+      "allergens": ["mustard"],
+      "name": { "en": "Mixed salad", "de": "Gemischter Salat" },
+      "description": { "en": "Seasonal leaves, mustard vinaigrette", "de": "Saisonale Blattsalate, Senf-Vinaigrette" }
+    },
+    {
+      "id": "carbonara", "category": "mains", "priceCents": 1390, "diet": null, "available": true,
+      "allergens": ["gluten", "eggs", "milk"],
+      "name": { "en": "Spaghetti carbonara", "de": "Spaghetti Carbonara" },
+      "description": { "en": "Egg, pecorino, guanciale", "de": "Ei, Pecorino, Guanciale" }
+    },
+    {
+      "id": "schnitzel", "category": "mains", "priceCents": 1890, "diet": null, "available": true,
+      "allergens": ["gluten", "eggs", "mustard"],
+      "name": { "en": "Wiener schnitzel with potato salad", "de": "Wiener Schnitzel mit Kartoffelsalat" },
+      "description": { "en": "Veal, breaded, with lemon", "de": "Kalb, paniert, mit Zitrone" }
+    },
+    {
+      "id": "salmon", "category": "mains", "priceCents": 2190, "diet": null, "available": true,
+      "allergens": ["fish", "milk"],
+      "name": { "en": "Grilled salmon with vegetables", "de": "Gegrillter Lachs mit Gemüse" },
+      "description": { "en": "Butter sauce, seasonal vegetables", "de": "Buttersauce, Gemüse der Saison" }
+    },
+    {
+      "id": "veg-curry", "category": "mains", "priceCents": 1490, "diet": "vegan", "available": true,
+      "allergens": ["soy"],
+      "name": { "en": "Vegetable curry with rice", "de": "Gemüsecurry mit Reis" },
+      "description": { "en": "Coconut milk, tofu, jasmine rice", "de": "Kokosmilch, Tofu, Jasminreis" }
+    },
+    {
+      "id": "pizza-margherita", "category": "mains", "priceCents": 1190, "diet": "vegetarian", "available": true,
+      "allergens": ["gluten", "milk"],
+      "name": { "en": "Pizza margherita", "de": "Pizza Margherita" },
+      "description": { "en": "Tomato, mozzarella, basil", "de": "Tomate, Mozzarella, Basilikum" }
+    },
+    {
+      "id": "tiramisu", "category": "desserts", "priceCents": 690, "diet": "vegetarian", "available": true,
+      "allergens": ["gluten", "eggs", "milk"],
+      "name": { "en": "Tiramisu", "de": "Tiramisu" },
+      "description": { "en": "Homemade", "de": "Hausgemacht" }
+    },
+    {
+      "id": "sorbet", "category": "desserts", "priceCents": 590, "diet": "vegan", "available": true,
+      "allergens": [],
+      "name": { "en": "Sorbet (3 scoops)", "de": "Sorbet (3 Kugeln)" },
+      "description": { "en": "Lemon, raspberry, mango", "de": "Zitrone, Himbeere, Mango" }
+    },
+    {
+      "id": "water", "category": "drinks", "priceCents": 590, "diet": "vegan", "available": true,
+      "allergens": [],
+      "name": { "en": "Still water 0.75 l", "de": "Mineralwasser still 0,75 l" },
+      "description": { "en": "Bottle", "de": "Flasche" }
+    },
+    {
+      "id": "apple-spritzer", "category": "drinks", "priceCents": 420, "diet": "vegan", "available": true,
+      "allergens": [],
+      "name": { "en": "Apple spritzer 0.4 l", "de": "Apfelschorle 0,4 l" },
+      "description": { "en": "Apple juice with sparkling water", "de": "Apfelsaft mit Sprudel" }
+    },
+    {
+      "id": "red-wine", "category": "drinks", "priceCents": 690, "diet": "vegan", "available": true,
+      "allergens": ["sulphites"],
+      "name": { "en": "House red wine 0.2 l", "de": "Hauswein rot 0,2 l" },
+      "description": { "en": "Dry", "de": "Trocken" }
+    },
+    {
+      "id": "espresso", "category": "drinks", "priceCents": 290, "diet": "vegan", "available": true,
+      "allergens": [],
+      "name": { "en": "Espresso", "de": "Espresso" },
+      "description": { "en": "Single shot", "de": "Einfach" }
+    }
+  ]
+}
