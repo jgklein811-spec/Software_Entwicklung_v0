@@ -1,0 +1,40 @@
+{
+  "name": "Demo Restaurant",
+  "timezone": "Europe/Berlin",
+  "currency": "EUR",
+  "defaultCountryCode": "49",
+  "publicBaseUrl": "",
+
+  "slotIntervalMinutes": 30,
+  "reservationDurationMinutes": 120,
+  "minLeadMinutes": 30,
+  "bookingHorizonDays": 60,
+  "maxGuests": 8,
+  "maxActiveReservationsPerPhonePerDay": 2,
+  "preorderCutoffMinutes": 60,
+  "noShowAfterMinutes": 15,
+
+  "anonymizeAfterDays": 30,
+  "deleteAfterDays": 365,
+
+  "openingHours": {
+    "mon": [],
+    "tue": [["17:30", "23:00"]],
+    "wed": [["17:30", "23:00"]],
+    "thu": [["17:30", "23:00"]],
+    "fri": [["17:30", "23:30"]],
+    "sat": [["12:00", "15:00"], ["17:30", "23:30"]],
+    "sun": [["12:00", "15:00"], ["17:30", "22:30"]]
+  },
+  "closedDates": ["2026-12-24", "2026-12-25"],
+
+  "tables": [
+    { "id": "T1", "seats": 2, "minGuests": 1, "area": "window" },
+    { "id": "T2", "seats": 2, "minGuests": 1, "area": "window" },
+    { "id": "T3", "seats": 4, "minGuests": 2, "area": "main" },
+    { "id": "T4", "seats": 4, "minGuests": 2, "area": "main" },
+    { "id": "T5", "seats": 4, "minGuests": 2, "area": "corner" },
+    { "id": "T6", "seats": 6, "minGuests": 3, "area": "main" },
+    { "id": "T7", "seats": 8, "minGuests": 5, "area": "corner" }
+  ]
+}
