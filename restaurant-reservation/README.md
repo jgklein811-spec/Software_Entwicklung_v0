@@ -106,7 +106,7 @@ the same Wi-Fi. A logged-in waiter phone that scans a guest's QR code goes strai
   (Tested with 25 simultaneous clicks.)
 - *Double click or a shaky mobile connection sends the booking twice:* every submit carries a random key.
   The server recognises a repeat and returns the first reservation instead of creating a second one.
-- *A reservation lasts 120 minutes:* a table booked at 19:00 is also blocked at 18:00 and 20:30, not just at 19:00.
+- *A reservation lasts 90 minutes:* a table booked at 19:00 is also blocked at 18:00 and 20:00, not just at 19:00.
 - *Times in the past, closed days (Monday, 24/25 Dec), too short notice (30 min), too far ahead (60 days),
   times like 19:15 or 23:00 (reservation would end after closing):* refused by the server, not only hidden in the browser.
 - *Table too small or far too big for the party:* each table has a minimum and maximum number of guests.
