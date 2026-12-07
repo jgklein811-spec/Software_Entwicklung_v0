@@ -1,0 +1,248 @@
+# Restaurant Table Reservation – Web App (DE/EN)
+
+Guests reserve a table online, optionally preorder food, get a reservation ID with a QR code,
+and order from the table once the waiter has checked them in. Waiters see the day's reservations,
+check guests in, see new orders and mark them as served. Everything works in German and English.
+
+Built for the project brief *"Restaurant Table Reservation Web App"* (Workflow v1, functional
+criterion, quality scenario, the other team's checks, plus booking ownership).
+
+![Waiter view](docs/screenshots/07-waiter-dashboard-en.png)
+
+---
+
+## 1. Start it (5 minutes)
+
+1. Install **Node.js** (version 18 or newer, the "LTS" version) from https://nodejs.org.
+   Check in a terminal: `node --version`
+2. Unzip this folder, open a terminal **in this folder** and run:
+
+   ```
+   node server.js
+   ```
+
+3. Open **http://localhost:3000** in your browser.
+4. The terminal shows the **waiter password** (created on the very first start – write it down).
+   Waiter area: **http://localhost:3000/#/staff**, user name `waiter`.
+
+There is nothing to install with `npm install` – the app has **no dependencies**.
+Stop the server with `Ctrl+C`. The data is kept in the `data` folder.
+
+| What you want | Command |
+|---|---|
+| Phones/tablets in the same Wi-Fi should open it too | `node server.js --lan` |
+| Another port | `node server.js --port 8080` |
+| Separate data, e.g. for a demo | `node server.js --data ./demo-data` |
+| Pretend it is Saturday evening (for demos) | `node server.js --now "2026-12-12T18:30"` |
+| **Test only:** guests can order right after booking, without check-in | `node server.js --demo-ordering` |
+| Set your own waiter password | `node server.js --staff-password YourPassword123` |
+| Forgot the waiter password | stop the server, then `node server.js --reset-staff-password` |
+| Run all automated tests | `npm test` |
+| Load test with 50 simultaneous guests | `npm run loadtest` |
+| All options | `node server.js --help` |
+
+---
+
+## 2. Demo for the class (follows the brief)
+
+Use `--now`, because check-in only works on the day of the reservation and the restaurant is
+closed on Mondays:
+
+```
+node server.js --data ./demo-data --now "2026-12-12T18:00"
+```
+
+1. **Customer A** (normal browser window): *Reserve a table* → 12 Dec, 19:00, 4 guests →
+   table **T4** → name + phone → no preorder → *Reserve*. The confirmation shows the
+   **reservation ID**, the **QR code** and the **download button**.
+2. **Waiter** (private/incognito window): `…/#/staff` → log in → type the ID (or scan the QR code)
+   → the page shows table T4, 19:00, 4 guests → *Check in*.
+3. **Customer B** (another private window): search 12 Dec, 19:00, 4 guests → **T4 is not offered**.
+   Book another table → **the ID is different**.
+4. **Ownership**: *My reservation* with A's ID and B's phone number → **refused**, nothing changes.
+   With A's phone number (written any way, e.g. `0151…` or `+49 151…`) → A's reservation opens.
+5. **Ordering at the table**: A is checked in → *My reservation* shows the menu → *Send order* →
+   the waiter sees it under *New orders from tables* → *Mark as served*.
+6. Switch **DE/EN** in the top right corner at any time.
+
+With `--lan` the terminal prints an address like `http://192.168.1.20:3000`. Open it on phones in
+the same Wi-Fi. A logged-in waiter phone that scans a guest's QR code goes straight to the check-in page.
+(Campus Wi-Fi often blocks connections between devices – a phone hotspot works.)
+
+---
+
+## 3. How the brief is covered
+
+| Brief | Where in the code | Automated test |
+|---|---|---|
+| Users: customer and waiter | `public/js/views/book.js`, `manage.js` (guest) · `staff.js` + `src/auth.js` (waiter login) | `tests/waiter-and-ordering.test.js` |
+| Web app only, any browser | plain HTML/CSS/JS modules, no build step, `legacy.js` message for very old browsers | browser checks, see [TEST-REPORT.md](TEST-REPORT.md) |
+| English and German | `public/js/i18n.js`, switch in the header, choice is remembered | `tests/i18n.test.js` (both languages complete) |
+| 1 Open the reservation page (DE/EN) | `public/js/app.js` | – |
+| 2 Date, time, number of guests | wizard step 1, `GET /api/day` | `booking-rules.test.js` (opening hours) |
+| 3 Show free tables | `GET /api/availability`, `freeTables()` in `src/domain.js` | `brief.test.js` |
+| 3a No table → nearest free times | `suggestions()` in `src/domain.js` | `brief.test.js` (workflow 3a) |
+| 4 Table, name, phone, allergens, notes | wizard steps 2–3 | `booking-rules.test.js` (input validation) |
+| 5 / 5a / 5b Preorder with summary and total | wizard step 4, `menuPicker()` in `components.js` | `booking-rules.test.js` (server prices) |
+| 6 Save, confirmation with ID and QR code | `POST /api/reservations`, `createReservation()`, `views/confirmation.js`, `qr.js` | `brief.test.js`, `units.test.js` (QR) |
+| 7 Waiter looks up the ID, checks the guest in | `views/staff.js`, `GET /api/staff/reservations/:id`, `…/checkin` | `brief.test.js`, `waiter-and-ordering.test.js` |
+| Functional criterion (save, table no longer offered, unique ID) | `createReservation()` + `isTableFree()` | `brief.test.js` |
+| Other team's functional check (T4, A and B) | – | `brief.test.js` |
+| Quality scenario (50 users, ID within 3 s, DE/EN, download button) | one server process, saving in batches | `scripts/loadtest.js` + browser timing in [TEST-REPORT.md](TEST-REPORT.md) |
+| Booking ownership (only the owner can cancel) | `findOwned()` in `src/domain.js`, `withOwner()` in `src/app.js` | `brief.test.js` (ownership) |
+| Order food from the table | `views/manage.js`, `POST /api/customer/orders` | `waiter-and-ordering.test.js` |
+
+**Additional workflow steps** (added to Workflow v1):
+8 the guest opens *My reservation* with ID + phone → views, changes the preorder (until 60 min before) or cancels (until the start time) ·
+9 after check-in the guest orders from the table → the waiter marks the order as served ·
+10 the waiter records *No-show* (15 min after the start) or *Guests have left* → the table is free again.
+
+---
+
+## 4. Problems we thought about – and what the app does
+
+**Bookings**
+- *Two guests press "Reserve" for the same table at the same moment:* the server checks and saves in one
+  uninterrupted step, so only one gets it. The other immediately sees the tables that are still free.
+  (Tested with 25 simultaneous clicks.)
+- *Double click or a shaky mobile connection sends the booking twice:* every submit carries a random key.
+  The server recognises a repeat and returns the first reservation instead of creating a second one.
+- *A reservation lasts 120 minutes:* a table booked at 19:00 is also blocked at 18:00 and 20:30, not just at 19:00.
+- *Times in the past, closed days (Monday, 24/25 Dec), too short notice (30 min), too far ahead (60 days),
+  times like 19:15 or 23:00 (reservation would end after closing):* refused by the server, not only hidden in the browser.
+- *Table too small or far too big for the party:* each table has a minimum and maximum number of guests.
+- *Groups larger than 8:* the app asks them to contact the restaurant.
+- *Someone books many tables with one phone number:* at most 2 reservations per number per day.
+
+**Ownership and privacy**
+- Only **reservation ID + matching phone number** open, change or cancel a reservation. A wrong phone
+  number and an unknown ID give the **same** message, so nobody can find out which IDs exist.
+- After 5 wrong attempts for an ID, it is paused for 15 minutes (prevents guessing phone numbers).
+- IDs are random (`K7Q2-M9XD`, about 1 trillion possibilities), not counting up. They use no
+  look-alike characters, and typing `O` instead of `0` still works.
+- Phone numbers are compared in a standard form, so `0151 1111111`, `+49 151 1111111`,
+  `0049-151-1111111` and `+49 (0)151 1111111` count as the same number.
+- Allergies are health data: they are only saved after explicit consent (checkbox).
+- Name, phone, allergies and notes are removed automatically 30 days after the visit, and
+  everything is deleted after 365 days.
+- Public answers (free tables, opening hours) never contain other guests' data. API answers are never cached.
+
+**Security**
+- Waiter passwords are stored as salted hashes (scrypt). The session cookie cannot be read by JavaScript
+  and is not sent by other websites. 5 wrong passwords pause the login for 15 minutes.
+- A guest name like `<script>…</script>` is shown as text, never executed (tested on the waiter page),
+  and a Content-Security-Policy blocks foreign scripts.
+- Requests from other websites, wrong content types, broken JSON and requests over 32 KB are refused.
+  Files outside the `public` folder cannot be downloaded.
+
+**Reliability**
+- Saving writes a temporary file and then swaps it in, so a crash or power cut cannot leave a half-written file.
+  The previous version is kept as `db.json.bak`. A damaged file is moved aside (not overwritten), and the backup is used.
+- Starting the app twice on the same data folder is refused, because two copies would overwrite each other's bookings.
+- Errors in the configuration (unknown time zone, table IDs twice, menu with unknown allergen …) are
+  listed on start instead of causing strange behaviour later.
+
+**Guests' devices**
+- "Today" and all times come from the server in restaurant time (Europe/Berlin), not from the guest's
+  phone clock or time zone. Daylight-saving changes are handled.
+- The page works on phones over plain `http://` in the local network (no features that need HTTPS are required).
+- No connection or server not answering → a clear message, and pressing *Reserve* again is safe.
+- Allergen warnings: dishes containing the guest's allergens are marked when ordering, and the waiter
+  sees allergies in red on the list, the detail page and every table order.
+- Keyboard and screen-reader friendly: labels, error messages linked to fields, focus moves to new content.
+
+---
+
+## 5. Change things (no programming needed for most)
+
+| Change | File |
+|---|---|
+| Restaurant name, opening hours, closed days, tables, reservation length, deadlines | `config/restaurant.json` |
+| Dishes, prices (**in cents**: 1390 = €13.90), allergens | `config/menu.json` |
+| Any text on the pages (always change **both** `en` and `de`) | `public/js/i18n.js` |
+| Colours | top of `public/css/styles.css` |
+
+Restart the server after changing `config/…`. If something is wrong, it tells you what and where.
+Run `npm test` after changes – the tests also check that both languages are complete.
+
+---
+
+## 6. How the code is organised
+
+```
+server.js              start script (options, startup message)
+config/                restaurant settings and menu (JSON)
+src/
+  app.js               web server: all URLs of the API, security checks, sends the answers
+  domain.js            the business rules: slots, free tables, booking, ownership, status changes
+  store.js             saving to data/db.json (safe writing, backup, lock)
+  auth.js              waiter login (password hash, sessions)
+  config.js            reads and checks the configuration
+  rateLimit.js         counts failed attempts (guessing protection)
+  http.js              small helpers: JSON answers, reading requests, serving files
+public/                everything the browser loads
+  index.html           the single HTML page
+  css/styles.css
+  js/app.js            starts the app, header/footer, chooses the page from the address (#/book …)
+  js/views/            one file per page: home, book, confirmation, manage, staff, privacy
+  js/components.js     reusable parts: menu with +/−, messages, dialogs, form fields, QR picture
+  js/i18n.js           all texts in English and German
+  js/api.js            talks to the server
+  js/qr.js             QR code generator (so no external library is needed)
+  js/shared/           rules used by browser AND server (phone numbers, IDs, dates)
+tests/                 automated tests (npm test)
+scripts/loadtest.js    load test for the quality scenario
+docs/screenshots/      pictures of the app
+```
+
+**Suggested reading order to understand it:** `config/restaurant.json` → `src/domain.js`
+(`createReservation`, `findOwned`) → `src/app.js` (the `routes` list) → `public/js/views/book.js`
+→ `tests/brief.test.js`. One booking travels like this:
+*book.js* → `post('/api/reservations')` in *api.js* → route in *app.js* → `createReservation()` in
+*domain.js* → `save()` in *store.js* → answer → *confirmation.js* shows ID and QR code.
+
+**API overview**
+
+| Method | URL | Who | Purpose |
+|---|---|---|---|
+| GET | `/api/config`, `/api/menu` | everyone | settings, today's date, menu |
+| GET | `/api/day?date=` | everyone | bookable times of a day |
+| GET | `/api/availability?date=&time=&guests=` | everyone | free tables (+ suggestions) |
+| POST | `/api/reservations` | guest | book |
+| POST | `/api/customer/lookup` · `cancel` · `preorder` · `orders` | owner (ID + phone) | view, cancel, change preorder, order at the table |
+| POST | `/api/staff/login` · `logout` | waiter | session |
+| GET | `/api/staff/reservations?date=` · `/api/staff/reservations/:id` | waiter | day list, one reservation |
+| POST | `/api/staff/reservations/:id/checkin` · `complete` · `noshow` · `cancel` | waiter | status changes |
+| GET / POST | `/api/staff/orders` · `/api/staff/orders/:id/served` | waiter | table orders |
+
+---
+
+## 7. Known limits (honest list)
+
+- **Browsers:** automatically tested in Chrome only. Firefox, Safari and Edge still need the manual check
+  from the brief (the app uses only standard features that all current browsers support).
+- **HTTPS:** not built in. In the local network, data travels unencrypted. For real use, put it behind a
+  reverse proxy with HTTPS (e.g. Caddy) and start with `--trust-proxy`.
+- **No SMS/e-mail verification:** someone could book with a wrong phone number. The limit of 2 per number
+  and day reduces abuse. Confirmations are not sent by SMS or e-mail.
+- **One shared waiter account**, no separate kitchen/manager roles, menu changes only in the JSON file.
+- **No payment** – "total so far" is for information. No combining of tables for groups over 8.
+- **Storage:** a JSON file is fine for one restaurant (tested with 800+ reservations). For a chain,
+  replace `src/store.js` with a database.
+- After 5 wrong attempts on an ID, the real owner is also paused for 15 minutes (the waiter can still help).
+- After a server restart, waiters must log in again.
+- The privacy text is a **template** and must be completed and checked before real use.
+
+---
+
+## 8. Troubleshooting
+
+| Problem | Solution |
+|---|---|
+| `node` is not recognised | Install Node.js LTS, then open a **new** terminal |
+| `Port 3000 is already in use` | `node server.js --port 3001` |
+| `Another copy of the app … is already using the data folder` | close the other terminal window, or use `--data ./other-folder` |
+| Phone cannot open the `--lan` address | same Wi-Fi? Allow Node.js in the firewall prompt. Campus/guest Wi-Fi often blocks it – use a phone hotspot |
+| "The restaurant is closed on this day" | Mondays and 24/25 Dec are closed (see `config/restaurant.json`) |
+| Check-in button missing | check-in is only possible on the day of the reservation (use `--now` for demos) |
+| Start from scratch | stop the server and delete the `data` folder |
