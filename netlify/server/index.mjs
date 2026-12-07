@@ -23,7 +23,7 @@ if (!staffPassword) {
   throw new Error('STAFF_PASSWORD must have at least 8 characters.');
 }
 
-const app = await createApp({ config: restaurant, menu, dataDir, staffPassword });
+const app = await createApp({ config: restaurant, menu, dataDir, staffPassword, demoOrdering: process.env.DEMO_ORDERING === 'true' });
 
 export const config = { path: '/api/*' };
 
