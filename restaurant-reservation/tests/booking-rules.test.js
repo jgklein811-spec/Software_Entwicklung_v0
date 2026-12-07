@@ -24,17 +24,16 @@ describe('No double booking', () => {
     assert.deepEqual(srv.app.domain.findConflicts(), []);
   });
 
-  it('a reservation blocks the table for its whole duration (120 min), not only the start time', async () => {
+  it('a reservation blocks the table for its whole duration (90 min), not only the start time', async () => {
     const r = await srv.post('/api/reservations', booking({ date: '2026-12-13', tableId: 'T3', phone: uniquePhone() }));
     assert.equal(r.status, 201);
-    for (const time of ['17:30', '18:00', '19:00', '20:00', '20:30']) {
+    for (const time of ['18:00', '18:30', '19:00', '19:30', '20:00']) {
       const a = await srv.get(`/api/availability?date=2026-12-13&time=${time}&guests=4`);
       assert.ok(!tableIds(a).includes('T3'), `T3 must be blocked at ${time}`);
     }
-    // Sunday: last start 20:30; on Saturday 21:00 is exactly 120 min later and free again
-    await srv.post('/api/reservations', booking({ date: '2026-12-12', time: '19:00', tableId: 'T3', phone: uniquePhone() }));
-    const at21 = await srv.get('/api/availability?date=2026-12-12&time=21:00&guests=4');
-    assert.ok(tableIds(at21).includes('T3'), 'T3 is free again at 21:00');
+    // 20:30 is exactly 90 min later and free again
+    const at2030 = await srv.get('/api/availability?date=2026-12-13&time=20:30&guests=4');
+    assert.ok(tableIds(at2030).includes('T3'), 'T3 is free again at 20:30');
   });
 });
 
@@ -47,7 +46,7 @@ describe('Opening hours and time rules', () => {
 
   it('lists only bookable start times (reservation must end before closing)', async () => {
     const sat = await srv.get('/api/day?date=2026-12-12');
-    assert.deepEqual(sat.body.slots, ['12:00', '12:30', '13:00', '17:30', '18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '21:00', '21:30']);
+    assert.deepEqual(sat.body.slots, ['12:00', '12:30', '13:00', '13:30', '17:30', '18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '21:00', '21:30', '22:00']);
     const mon = await srv.get('/api/day?date=2026-12-07');
     assert.equal(mon.body.status, 'CLOSED');
   });
