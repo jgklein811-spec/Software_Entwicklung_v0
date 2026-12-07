@@ -1,0 +1,10 @@
+# The app lives in restaurant-reservation/. It has no dependencies and no build step:
+# the frontend is plain HTML/CSS/JS served as is, and the /api backend runs as a
+# Netlify Server (netlify/server/index.mjs) that wraps restaurant-reservation/src/app.js.
+[build]
+  command = ""
+  publish = "restaurant-reservation/public"
+
+[build.environment]
+  # Netlify Server needs Node.js 24+ (the app itself needs 18.17+).
+  NODE_VERSION = "24"
