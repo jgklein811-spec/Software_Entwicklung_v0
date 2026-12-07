@@ -111,7 +111,7 @@ export function createDomain({ config, menu, store, clock = () => new Date() }) 
   // ---------- Tables ----------
 
   // A table is blocked if an active reservation on it overlaps in time.
-  // Example with 120 min duration: a booking at 19:00 blocks 17:30, 18:00, 18:30, 19:00, 19:30, 20:00, 20:30.
+  // Example with 90 min duration: a booking at 19:00 blocks 18:00, 18:30, 19:00, 19:30, 20:00.
   function isTableFree(tableId, date, startMin) {
     for (const r of byDate.get(date) || []) {
       if (r.tableId !== tableId || !isActive(r)) continue;
