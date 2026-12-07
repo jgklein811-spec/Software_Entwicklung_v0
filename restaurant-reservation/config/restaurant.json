@@ -6,7 +6,7 @@
   "publicBaseUrl": "",
 
   "slotIntervalMinutes": 30,
-  "reservationDurationMinutes": 120,
+  "reservationDurationMinutes": 90,
   "minLeadMinutes": 30,
   "bookingHorizonDays": 60,
   "maxGuests": 8,
