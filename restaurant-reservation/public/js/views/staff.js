@@ -11,6 +11,7 @@ import {
   linesList, confirmDialog, detailsList, tableText
 } from '../components.js';
 import { renderManage } from './manage.js';
+import { floorPlan } from '../floorplan.js';
 
 const REFRESH_MS = 15000;
 let staffDate = null;
@@ -183,6 +184,9 @@ export function renderStaffDashboard(env) {
     if (!env.alive()) return;
     clear(body);
     if (error) body.append(notice('error', error));
+
+    // Floor plan of the day: one look shows which tables are free, reserved or seated.
+    if (data && data.tables) body.append(floorPlan(data.tables, data.reservations, config.currency));
 
     // Open orders from tables
     if (orders.length) {

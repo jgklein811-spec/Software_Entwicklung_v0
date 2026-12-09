@@ -491,6 +491,7 @@ export function createDomain({ config, menu, store, clock = () => new Date() }) 
     const active = list.filter(isActive);
     return {
       date,
+      tables: config.tables.map(publicTable),
       reservations: list.map((r) => staffView(r, n)),
       summary: {
         reservations: active.length,
