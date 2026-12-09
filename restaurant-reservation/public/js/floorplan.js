@@ -43,6 +43,28 @@ function chairs(seats, shape) {
   });
 }
 
+// The drawn table: shape by number of seats, chairs around it.
+function tableFigure(table, dot = false) {
+  const shape = shapeFor(table.seats);
+  const figure = h('span', { class: `tbl-fig tbl-fig--${shape}` },
+    chairs(table.seats, shape),
+    h('span', { class: 'tbl-shape' },
+      h('span', { class: 'tbl-id' }, table.id),
+      h('span', { class: 'tbl-seats' }, t('table.seats', { n: table.seats }))),
+    dot ? h('span', { class: 'tbl-dot', 'aria-hidden': 'true' }) : null);
+  if (shape === 'long') figure.style.setProperty('--len', String(Math.ceil(table.seats / 2)));
+  return figure;
+}
+
+// The room: one zone per area (window, corner, main …), each with its tables.
+function planRoom(tables, tile) {
+  const areas = [...new Set(tables.map((tb) => tb.area))]
+    .sort((a, b) => (ZONE_ORDER.indexOf(a) + 1 || 99) - (ZONE_ORDER.indexOf(b) + 1 || 99));
+  return h('div', { class: 'plan-room' }, areas.map((area) => h('div', { class: `plan-zone plan-zone--${area}` },
+    h('h3', { class: 'plan-zone-name' }, t('plan.zone.' + area)),
+    h('div', { class: 'plan-tables' }, tables.filter((tb) => tb.area === area).map(tile)))));
+}
+
 function tableTile(table, info, currency) {
   const shape = shapeFor(table.seats);
   const r = info.reservation;
@@ -58,13 +80,7 @@ function tableTile(table, info, currency) {
   if (newOrders) lines.push(h('span', { class: 'tbl-flag' }, t('plan.newOrder')));
   if (info.later) lines.push(h('span', { class: 'tbl-extra tbl-later' }, t('plan.later', { n: info.later })));
 
-  const figure = h('span', { class: `tbl-fig tbl-fig--${shape}` },
-    chairs(table.seats, shape),
-    h('span', { class: 'tbl-shape' },
-      h('span', { class: 'tbl-id' }, table.id),
-      h('span', { class: 'tbl-seats' }, t('table.seats', { n: table.seats }))),
-    newOrders ? h('span', { class: 'tbl-dot', 'aria-hidden': 'true' }) : null);
-  if (shape === 'long') figure.style.setProperty('--len', String(Math.ceil(table.seats / 2)));
+  const figure = tableFigure(table, newOrders > 0);
 
   const cls = `tbl tbl--${info.state} tbl--${shape}`;
   return r
@@ -76,13 +92,7 @@ export function floorPlan(tables, reservations, currency) {
   const infos = new Map(tables.map((tb) => [tb.id, tableState(tb.id, reservations)]));
   const count = (s) => [...infos.values()].filter((i) => i.state === s).length;
 
-  const areas = [...new Set(tables.map((tb) => tb.area))]
-    .sort((a, b) => (ZONE_ORDER.indexOf(a) + 1 || 99) - (ZONE_ORDER.indexOf(b) + 1 || 99));
-
-  const room = h('div', { class: 'plan-room' }, areas.map((area) => h('div', { class: `plan-zone plan-zone--${area}` },
-    h('h3', { class: 'plan-zone-name' }, t('plan.zone.' + area) === 'plan.zone.' + area ? t('area.' + area) : t('plan.zone.' + area)),
-    h('div', { class: 'plan-tables' },
-      tables.filter((tb) => tb.area === area).map((tb) => tableTile(tb, infos.get(tb.id), currency))))));
+  const room = planRoom(tables, (tb) => tableTile(tb, infos.get(tb.id), currency));
 
   return h('section', { class: 'card plan', 'aria-labelledby': 'plan-title' },
     h('div', { class: 'row-between' },
@@ -92,4 +102,35 @@ export function floorPlan(tables, reservations, currency) {
         h('span', { class: 'plan-count plan-count--reserved' }, h('strong', null, String(count('reserved'))), ' ', t('plan.countReserved')),
         h('span', { class: 'plan-count plan-count--seated' }, h('strong', null, String(count('seated'))), ' ', t('plan.countSeated')))),
     room);
+}
+
+// Guest booking (step 2): the same room, free tables can be chosen.
+// Tables that are booked or do not fit the party are shown, but cannot be chosen.
+// No names or other guests' details are shown here.
+export function guestPlan({ tables, freeIds, guests, selectedId, onSelect }) {
+  const free = new Set(freeIds);
+  const room = planRoom(tables, (tb) => {
+    const shape = shapeFor(tb.seats);
+    const id = 'table-' + tb.id;
+    let state = 'available';
+    let reason = '';
+    if (!free.has(tb.id)) {
+      if (guests > tb.seats) { state = 'unfit'; reason = t('plan.guest.tooSmall'); }
+      else if (tb.minGuests && guests < tb.minGuests) { state = 'unfit'; reason = t('plan.guest.fromGuests', { n: tb.minGuests }); }
+      else { state = 'taken'; reason = t('plan.guest.taken'); }
+    }
+    const input = h('input', {
+      type: 'radio', name: 'table', id, value: tb.id, class: 'visually-hidden',
+      checked: state === 'available' && selectedId === tb.id,
+      disabled: state !== 'available',
+      onChange: () => onSelect(tb.id)
+    });
+    const info = state === 'available'
+      ? [h('span', { class: 'tbl-state tbl-when-unchecked' }, t('plan.guest.available')),
+        h('span', { class: 'tbl-state tbl-when-checked' }, '✓ ' + t('plan.guest.selected'))]
+      : [h('span', { class: 'tbl-state' }, reason)];
+    return h('label', { class: `tbl tbl--guest tbl--${state} tbl--${shape}`, for: id },
+      input, tableFigure(tb), h('span', { class: 'tbl-info' }, info));
+  });
+  return h('div', { class: 'plan plan--guest' }, room);
 }

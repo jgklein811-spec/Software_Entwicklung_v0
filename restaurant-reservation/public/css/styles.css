@@ -391,6 +391,31 @@ a.tbl:focus-visible { border-radius: 12px; }
   border-radius: 999px; padding: 0.1rem 0.55rem;
 }
 
+/* Guest version: choose a free table */
+.plan--guest .plan-room { margin-top: 0.75rem; }
+.tbl--guest { position: relative; }
+.tbl--guest.tbl--available { cursor: pointer; transition: background-color 0.15s; }
+.tbl--guest.tbl--available:hover { background: rgba(14, 74, 56, 0.07); }
+.tbl--guest:has(input:focus-visible) { box-shadow: var(--focus); }
+.tbl--available .tbl-shape { background: #fff; border: 2px solid #7fa08f; }
+.tbl--available .chair { background: #c9d8cf; }
+.tbl--available .tbl-state { color: var(--bottle); }
+.tbl--available .tbl-state::before { background: #7fa08f; }
+.tbl--available:has(input:checked) .tbl-shape { background: var(--bottle); border-color: var(--bottle); color: #fff; }
+.tbl--available:has(input:checked) .tbl-seats { color: var(--sage); }
+.tbl--available:has(input:checked) .chair { background: #8fb1a0; }
+.tbl--available:has(input:checked) { background: rgba(14, 74, 56, 0.07); }
+.tbl--available:has(input:checked) .tbl-state::before { display: none; }
+.tbl-when-checked { display: none !important; }
+.tbl:has(input:checked) .tbl-when-checked { display: inline-flex !important; }
+.tbl:has(input:checked) .tbl-when-unchecked { display: none !important; }
+.tbl--taken, .tbl--unfit { cursor: not-allowed; }
+.tbl--taken .tbl-shape, .tbl--unfit .tbl-shape { background: #eceeec; border: 2px dashed #c3cbc6; color: #8a948f; }
+.tbl--taken .tbl-seats, .tbl--unfit .tbl-seats { color: #9aa39e; }
+.tbl--taken .chair, .tbl--unfit .chair { background: #e3e6e4; }
+.tbl--taken .tbl-state, .tbl--unfit .tbl-state { color: #7b8580; font-weight: 600; }
+.tbl--taken .tbl-state::before, .tbl--unfit .tbl-state::before { display: none; }
+
 /* ---------- Dialog ---------- */
 dialog {
   border: 0; border-radius: var(--radius); padding: 1.4rem; max-width: 26rem; width: calc(100% - 2rem);

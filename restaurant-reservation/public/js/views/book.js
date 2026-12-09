@@ -12,6 +12,7 @@ import {
   notice, loading, errorText, field, detailsList, tableText, allergenList,
   menuPicker, cartItems, cartLines, linesList
 } from '../components.js';
+import { guestPlan } from '../floorplan.js';
 import { setConfirmation } from './confirmation.js';
 
 // The wizard keeps its state while the page is open, so switching the
@@ -210,7 +211,18 @@ export function renderBook(env) {
 
     let content;
     if (s.tables.length) {
-      content = h('fieldset', null,
+      content = config.tables && config.tables.length
+        ? h('fieldset', null,
+          h('legend', null, t('book.chooseTable')),
+          h('p', { class: 'hint' }, t('plan.guest.hint')),
+          guestPlan({
+            tables: config.tables,
+            freeIds: s.tables.map((tb) => tb.id),
+            guests: s.guests,
+            selectedId: s.tableId,
+            onSelect: (id) => { s.tableId = id; s.key = null; continueBtn.disabled = false; }
+          }))
+        : h('fieldset', null,
         h('legend', null, t('book.chooseTable')),
         h('div', { class: 'choices' }, s.tables.map((tb) => {
           const id = 'table-' + tb.id;
