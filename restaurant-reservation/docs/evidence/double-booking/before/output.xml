@@ -1,0 +1,1676 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot generator="Robot 7.5.1 (Python 3.13.18 on linux)" generated="2026-12-09T20:12:39.532954" rpa="false" schemaversion="5">
+<suite id="s1" name="Double Booking BEFORE (reconstructed defect)" source="/home/user/Software_Entwicklung_v0/restaurant-reservation/tests/robot/double_booking.robot">
+<kw name="Create Session" owner="RequestsLibrary" type="SETUP">
+<msg time="2026-12-09T20:12:39.631249" level="INFO">Creating Session using : alias=app, url=http://localhost:3001, headers={},                     cookies={}, auth=None, timeout=None, proxies=None, verify=False,                     debug=0 </msg>
+<arg>app</arg>
+<arg>${BASE_URL}</arg>
+<doc>Create Session: create a HTTP session to a server</doc>
+<status status="PASS" start="2026-12-09T20:12:39.631045" elapsed="0.000653"/>
+</kw>
+<test id="s1-t1" name="TC-DB-1 A second booking for the same table and time is refused" line="28">
+<kw name="Book And Expect Success">
+<kw name="Send Booking">
+<kw name="Generate Random String" owner="String">
+<msg time="2026-12-09T20:12:39.633213" level="INFO">${digits} = 5459958</msg>
+<var>${digits}</var>
+<arg>7</arg>
+<arg>[NUMBERS]</arg>
+<doc>Generates a string with a desired `length` from the given `chars`.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.632985" elapsed="0.000256"/>
+</kw>
+<kw name="Set Variable" owner="BuiltIn">
+<msg time="2026-12-09T20:12:39.633542" level="INFO">${phone} = 0151 5459958</msg>
+<var>${phone}</var>
+<arg>0151 ${digits}</arg>
+<doc>Returns the given values which can then be assigned to a variable.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.633327" elapsed="0.000230"/>
+</kw>
+<kw name="Create Dictionary" owner="BuiltIn">
+<msg time="2026-12-09T20:12:39.634095" level="INFO">${body} = {'date': '2026-12-17', 'time': '19:00', 'guests': 4, 'tableId': 'T4', 'name': 'Guest A', 'phone': '0151 5459958'}</msg>
+<var>${body}</var>
+<arg>date=${DATE}</arg>
+<arg>time=${time}</arg>
+<arg>guests=${4}</arg>
+<arg>tableId=${table}</arg>
+<arg>name=${name}</arg>
+<arg>phone=${phone}</arg>
+<doc>Creates and returns a dictionary based on the given `items`.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.633649" elapsed="0.000462"/>
+</kw>
+<kw name="POST On Session" owner="RequestsLibrary">
+<msg time="2026-12-09T20:12:39.641185" level="INFO">POST Request : url=http://localhost:3001/api/reservations 
+ path_url=/api/reservations 
+ headers={'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Length': '113', 'Content-Type': 'application/json'} 
+ body=b'{"date": "2026-12-17", "time": "19:00", "guests": 4, "tableId": "T4", "name": "Guest A", "phone": "0151 5459958"}' 
+ </msg>
+<msg time="2026-12-09T20:12:39.641313" level="INFO">POST Response : url=http://localhost:3001/api/reservations 
+ status=201, reason=Created 
+ headers={'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'", 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', 'Cross-Origin-Opener-Policy': 'same-origin', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': '348', 'Date': 'Wed, 09 Dec 2026 20:12:39 GMT', 'Connection': 'keep-alive', 'Keep-Alive': 'timeout=5'} 
+ body={"reservation":{"id":"4WGN-H16P","date":"2026-12-17","time":"19:00","guests":4,"table":{"id":"T4","seats":4,"area":"main"},"name":"Guest A","phone":"0151 5459958","allergens":[],"notes":"","preorder":null,"status":"booked","createdAt":"2026-12-08T09:00:13.311Z","orders":[],"permissions":{"canCancel":true,"canEditPreorder":true,"canOrder":false}}} 
+ </msg>
+<msg time="2026-12-09T20:12:39.641447" level="INFO">${resp} = &lt;Response [201]&gt;</msg>
+<var>${resp}</var>
+<arg>app</arg>
+<arg>/api/reservations</arg>
+<arg>json=${body}</arg>
+<arg>expected_status=any</arg>
+<doc>Sends a POST request on a previously created HTTP Session.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.634185" elapsed="0.007286"/>
+</kw>
+<if>
+<branch type="IF" condition="${resp.status_code} == 201">
+<kw name="Append To List" owner="Collections">
+<arg>${BOOKINGS}</arg>
+<arg>${{ {'id': $resp.json()['reservation']['id'], 'phone': $phone} }}</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.642002" elapsed="0.000535"/>
+</kw>
+<status status="PASS" start="2026-12-09T20:12:39.641610" elapsed="0.000981"/>
+</branch>
+<status status="PASS" start="2026-12-09T20:12:39.641572" elapsed="0.001056"/>
+</if>
+<return>
+<value>${resp}</value>
+<status status="PASS" start="2026-12-09T20:12:39.642725" elapsed="0.000067"/>
+</return>
+<msg time="2026-12-09T20:12:39.642958" level="INFO">${resp} = &lt;Response [201]&gt;</msg>
+<var>${resp}</var>
+<arg>${table}</arg>
+<arg>${time}</arg>
+<arg>${name}</arg>
+<status status="PASS" start="2026-12-09T20:12:39.632768" elapsed="0.010212"/>
+</kw>
+<kw name="Status Should Be" owner="RequestsLibrary">
+<arg>201</arg>
+<arg>${resp}</arg>
+<doc>Fails if response status code is different than the expected.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.643176" elapsed="0.000270"/>
+</kw>
+<kw name="Should Be Equal" owner="BuiltIn">
+<arg>${resp.json()}[reservation][table][id]</arg>
+<arg>${table}</arg>
+<doc>Fails if the given objects are unequal.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.643616" elapsed="0.000669"/>
+</kw>
+<kw name="Get From List" owner="Collections">
+<msg time="2026-12-09T20:12:39.644856" level="INFO">${last} = {'id': '4WGN-H16P', 'phone': '0151 5459958'}</msg>
+<var>${last}</var>
+<arg>${BOOKINGS}</arg>
+<arg>-1</arg>
+<doc>Returns the value specified with an `index` from `list`.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.644500" elapsed="0.000401"/>
+</kw>
+<return>
+<value>${last}[id]</value>
+<value>${last}[phone]</value>
+<status status="PASS" start="2026-12-09T20:12:39.644968" elapsed="0.000063"/>
+</return>
+<arg>${TABLE}</arg>
+<arg>${TIME}</arg>
+<arg>Guest A</arg>
+<status status="PASS" start="2026-12-09T20:12:39.632402" elapsed="0.012778"/>
+</kw>
+<kw name="Send Booking">
+<kw name="Generate Random String" owner="String">
+<msg time="2026-12-09T20:12:39.646228" level="INFO">${digits} = 9543195</msg>
+<var>${digits}</var>
+<arg>7</arg>
+<arg>[NUMBERS]</arg>
+<doc>Generates a string with a desired `length` from the given `chars`.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.645982" elapsed="0.000274"/>
+</kw>
+<kw name="Set Variable" owner="BuiltIn">
+<msg time="2026-12-09T20:12:39.646581" level="INFO">${phone} = 0151 9543195</msg>
+<var>${phone}</var>
+<arg>0151 ${digits}</arg>
+<doc>Returns the given values which can then be assigned to a variable.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.646361" elapsed="0.000237"/>
+</kw>
+<kw name="Create Dictionary" owner="BuiltIn">
+<msg time="2026-12-09T20:12:39.647012" level="INFO">${body} = {'date': '2026-12-17', 'time': '19:00', 'guests': 4, 'tableId': 'T4', 'name': 'Guest B', 'phone': '0151 9543195'}</msg>
+<var>${body}</var>
+<arg>date=${DATE}</arg>
+<arg>time=${time}</arg>
+<arg>guests=${4}</arg>
+<arg>tableId=${table}</arg>
+<arg>name=${name}</arg>
+<arg>phone=${phone}</arg>
+<doc>Creates and returns a dictionary based on the given `items`.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.646721" elapsed="0.000307"/>
+</kw>
+<kw name="POST On Session" owner="RequestsLibrary">
+<msg time="2026-12-09T20:12:39.650339" level="INFO">POST Request : url=http://localhost:3001/api/reservations 
+ path_url=/api/reservations 
+ headers={'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Length': '113', 'Content-Type': 'application/json'} 
+ body=b'{"date": "2026-12-17", "time": "19:00", "guests": 4, "tableId": "T4", "name": "Guest B", "phone": "0151 9543195"}' 
+ </msg>
+<msg time="2026-12-09T20:12:39.650408" level="INFO">POST Response : url=http://localhost:3001/api/reservations 
+ status=201, reason=Created 
+ headers={'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'", 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', 'Cross-Origin-Opener-Policy': 'same-origin', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': '348', 'Date': 'Wed, 09 Dec 2026 20:12:39 GMT', 'Connection': 'keep-alive', 'Keep-Alive': 'timeout=5'} 
+ body={"reservation":{"id":"0AV4-SG9E","date":"2026-12-17","time":"19:00","guests":4,"table":{"id":"T4","seats":4,"area":"main"},"name":"Guest B","phone":"0151 9543195","allergens":[],"notes":"","preorder":null,"status":"booked","createdAt":"2026-12-08T09:00:13.321Z","orders":[],"permissions":{"canCancel":true,"canEditPreorder":true,"canOrder":false}}} 
+ </msg>
+<msg time="2026-12-09T20:12:39.650554" level="INFO">${resp} = &lt;Response [201]&gt;</msg>
+<var>${resp}</var>
+<arg>app</arg>
+<arg>/api/reservations</arg>
+<arg>json=${body}</arg>
+<arg>expected_status=any</arg>
+<doc>Sends a POST request on a previously created HTTP Session.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.647100" elapsed="0.003470"/>
+</kw>
+<if>
+<branch type="IF" condition="${resp.status_code} == 201">
+<kw name="Append To List" owner="Collections">
+<arg>${BOOKINGS}</arg>
+<arg>${{ {'id': $resp.json()['reservation']['id'], 'phone': $phone} }}</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.650896" elapsed="0.000314"/>
+</kw>
+<status status="PASS" start="2026-12-09T20:12:39.650660" elapsed="0.000580"/>
+</branch>
+<status status="PASS" start="2026-12-09T20:12:39.650635" elapsed="0.000624"/>
+</if>
+<return>
+<value>${resp}</value>
+<status status="PASS" start="2026-12-09T20:12:39.651284" elapsed="0.000026"/>
+</return>
+<msg time="2026-12-09T20:12:39.651386" level="INFO">${resp} = &lt;Response [201]&gt;</msg>
+<var>${resp}</var>
+<arg>${TABLE}</arg>
+<arg>${TIME}</arg>
+<arg>Guest B</arg>
+<status status="PASS" start="2026-12-09T20:12:39.645459" elapsed="0.005942"/>
+</kw>
+<kw name="Status Should Be" owner="RequestsLibrary">
+<msg time="2026-12-09T20:12:39.651642" level="FAIL">Url: http://localhost:3001/api/reservations Expected status: 201 != 409</msg>
+<arg>409</arg>
+<arg>${resp}</arg>
+<doc>Fails if response status code is different than the expected.</doc>
+<status status="FAIL" start="2026-12-09T20:12:39.651488" elapsed="0.001152">Url: http://localhost:3001/api/reservations Expected status: 201 != 409</status>
+</kw>
+<kw name="Should Be Equal" owner="BuiltIn">
+<arg>${resp.json()}[error][code]</arg>
+<arg>TABLE_TAKEN</arg>
+<doc>Fails if the given objects are unequal.</doc>
+<status status="NOT RUN" start="2026-12-09T20:12:39.652857" elapsed="0.000019"/>
+</kw>
+<kw name="Evaluate" owner="BuiltIn">
+<var>${free}</var>
+<arg>[t['id'] for t in $resp.json()['error']['tables']]</arg>
+<doc>Evaluates the given expression in Python and returns the result.</doc>
+<status status="NOT RUN" start="2026-12-09T20:12:39.652950" elapsed="0.000010"/>
+</kw>
+<kw name="Should Not Be Empty" owner="BuiltIn">
+<arg>${free}</arg>
+<doc>Verifies that the given item is not empty.</doc>
+<status status="NOT RUN" start="2026-12-09T20:12:39.653004" elapsed="0.000009"/>
+</kw>
+<kw name="List Should Not Contain Value" owner="Collections">
+<arg>${free}</arg>
+<arg>${TABLE}</arg>
+<doc>Fails if the `value` is found from `list`.</doc>
+<status status="NOT RUN" start="2026-12-09T20:12:39.653058" elapsed="0.000008"/>
+</kw>
+<kw name="Table Should Not Be Offered">
+<arg>${TABLE}</arg>
+<arg>${TIME}</arg>
+<status status="NOT RUN" start="2026-12-09T20:12:39.653162" elapsed="0.000013"/>
+</kw>
+<kw name="Cancel All Test Bookings" type="TEARDOWN">
+<for flavor="IN">
+<iter>
+<kw name="POST On Session" owner="RequestsLibrary">
+<msg time="2026-12-09T20:12:39.656380" level="INFO">POST Request : url=http://localhost:3001/api/customer/cancel 
+ path_url=/api/customer/cancel 
+ headers={'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Length': '44', 'Content-Type': 'application/json'} 
+ body=b'{"id": "4WGN-H16P", "phone": "0151 5459958"}' 
+ </msg>
+<msg time="2026-12-09T20:12:39.656438" level="INFO">POST Response : url=http://localhost:3001/api/customer/cancel 
+ status=200, reason=OK 
+ headers={'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'", 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', 'Cross-Origin-Opener-Policy': 'same-origin', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': '353', 'Date': 'Wed, 09 Dec 2026 20:12:39 GMT', 'Connection': 'keep-alive', 'Keep-Alive': 'timeout=5'} 
+ body={"reservation":{"id":"4WGN-H16P","date":"2026-12-17","time":"19:00","guests":4,"table":{"id":"T4","seats":4,"area":"main"},"name":"Guest A","phone":"0151 5459958","allergens":[],"notes":"","preorder":null,"status":"cancelled","createdAt":"2026-12-08T09:00:13.311Z","orders":[],"permissions":{"canCancel":false,"canEditPreorder":false,"canOrder":false}}} 
+ </msg>
+<arg>app</arg>
+<arg>/api/customer/cancel</arg>
+<arg>json=${b}</arg>
+<arg>expected_status=any</arg>
+<doc>Sends a POST request on a previously created HTTP Session.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.653731" elapsed="0.002750"/>
+</kw>
+<var name="${b}">{'id': '4WGN-H16P', 'phone': '0151 5459958'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.653641" elapsed="0.002875"/>
+</iter>
+<iter>
+<kw name="POST On Session" owner="RequestsLibrary">
+<msg time="2026-12-09T20:12:39.659117" level="INFO">POST Request : url=http://localhost:3001/api/customer/cancel 
+ path_url=/api/customer/cancel 
+ headers={'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Length': '44', 'Content-Type': 'application/json'} 
+ body=b'{"id": "0AV4-SG9E", "phone": "0151 9543195"}' 
+ </msg>
+<msg time="2026-12-09T20:12:39.659185" level="INFO">POST Response : url=http://localhost:3001/api/customer/cancel 
+ status=200, reason=OK 
+ headers={'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'", 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', 'Cross-Origin-Opener-Policy': 'same-origin', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': '353', 'Date': 'Wed, 09 Dec 2026 20:12:39 GMT', 'Connection': 'keep-alive', 'Keep-Alive': 'timeout=5'} 
+ body={"reservation":{"id":"0AV4-SG9E","date":"2026-12-17","time":"19:00","guests":4,"table":{"id":"T4","seats":4,"area":"main"},"name":"Guest B","phone":"0151 9543195","allergens":[],"notes":"","preorder":null,"status":"cancelled","createdAt":"2026-12-08T09:00:13.321Z","orders":[],"permissions":{"canCancel":false,"canEditPreorder":false,"canOrder":false}}} 
+ </msg>
+<arg>app</arg>
+<arg>/api/customer/cancel</arg>
+<arg>json=${b}</arg>
+<arg>expected_status=any</arg>
+<doc>Sends a POST request on a previously created HTTP Session.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.656756" elapsed="0.002489"/>
+</kw>
+<var name="${b}">{'id': '0AV4-SG9E', 'phone': '0151 9543195'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.656615" elapsed="0.002669"/>
+</iter>
+<var>${b}</var>
+<value>@{BOOKINGS}</value>
+<status status="PASS" start="2026-12-09T20:12:39.653539" elapsed="0.005774"/>
+</for>
+<kw name="Create List" owner="BuiltIn">
+<msg time="2026-12-09T20:12:39.659656" level="INFO">${empty} = []</msg>
+<var>${empty}</var>
+<doc>Creates and returns a list containing the given items.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.659417" elapsed="0.000316"/>
+</kw>
+<kw name="Set Suite Variable" owner="BuiltIn">
+<msg time="2026-12-09T20:12:39.660236" level="INFO">@{BOOKINGS} = [ ]</msg>
+<arg>@{BOOKINGS}</arg>
+<arg>@{empty}</arg>
+<doc>Makes the variable available everywhere within the scope of the current suite.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.659870" elapsed="0.000401"/>
+</kw>
+<status status="PASS" start="2026-12-09T20:12:39.653378" elapsed="0.006941"/>
+</kw>
+<doc>Normal case. Guest A books T4 at 19:00, then guest B tries the same table and time.</doc>
+<tag>double-booking</tag>
+<tag>normal</tag>
+<status status="FAIL" start="2026-12-09T20:12:39.631867" elapsed="0.028491">Url: http://localhost:3001/api/reservations Expected status: 201 != 409</status>
+</test>
+<test id="s1-t2" name="TC-DB-2 Overlapping times within the 90 minutes are refused too" line="41">
+<kw name="Book And Expect Success">
+<kw name="Send Booking">
+<kw name="Generate Random String" owner="String">
+<msg time="2026-12-09T20:12:39.662116" level="INFO">${digits} = 0934764</msg>
+<var>${digits}</var>
+<arg>7</arg>
+<arg>[NUMBERS]</arg>
+<doc>Generates a string with a desired `length` from the given `chars`.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.661955" elapsed="0.000194"/>
+</kw>
+<kw name="Set Variable" owner="BuiltIn">
+<msg time="2026-12-09T20:12:39.662469" level="INFO">${phone} = 0151 0934764</msg>
+<var>${phone}</var>
+<arg>0151 ${digits}</arg>
+<doc>Returns the given values which can then be assigned to a variable.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.662247" elapsed="0.000240"/>
+</kw>
+<kw name="Create Dictionary" owner="BuiltIn">
+<msg time="2026-12-09T20:12:39.662963" level="INFO">${body} = {'date': '2026-12-17', 'time': '19:00', 'guests': 4, 'tableId': 'T4', 'name': 'Guest A', 'phone': '0151 0934764'}</msg>
+<var>${body}</var>
+<arg>date=${DATE}</arg>
+<arg>time=${time}</arg>
+<arg>guests=${4}</arg>
+<arg>tableId=${table}</arg>
+<arg>name=${name}</arg>
+<arg>phone=${phone}</arg>
+<doc>Creates and returns a dictionary based on the given `items`.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.662597" elapsed="0.000386"/>
+</kw>
+<kw name="POST On Session" owner="RequestsLibrary">
+<msg time="2026-12-09T20:12:39.665973" level="INFO">POST Request : url=http://localhost:3001/api/reservations 
+ path_url=/api/reservations 
+ headers={'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Length': '113', 'Content-Type': 'application/json'} 
+ body=b'{"date": "2026-12-17", "time": "19:00", "guests": 4, "tableId": "T4", "name": "Guest A", "phone": "0151 0934764"}' 
+ </msg>
+<msg time="2026-12-09T20:12:39.666051" level="INFO">POST Response : url=http://localhost:3001/api/reservations 
+ status=201, reason=Created 
+ headers={'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'", 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', 'Cross-Origin-Opener-Policy': 'same-origin', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': '348', 'Date': 'Wed, 09 Dec 2026 20:12:39 GMT', 'Connection': 'keep-alive', 'Keep-Alive': 'timeout=5'} 
+ body={"reservation":{"id":"8EN3-9EZA","date":"2026-12-17","time":"19:00","guests":4,"table":{"id":"T4","seats":4,"area":"main"},"name":"Guest A","phone":"0151 0934764","allergens":[],"notes":"","preorder":null,"status":"booked","createdAt":"2026-12-08T09:00:13.337Z","orders":[],"permissions":{"canCancel":true,"canEditPreorder":true,"canOrder":false}}} 
+ </msg>
+<msg time="2026-12-09T20:12:39.666168" level="INFO">${resp} = &lt;Response [201]&gt;</msg>
+<var>${resp}</var>
+<arg>app</arg>
+<arg>/api/reservations</arg>
+<arg>json=${body}</arg>
+<arg>expected_status=any</arg>
+<doc>Sends a POST request on a previously created HTTP Session.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.663075" elapsed="0.003111"/>
+</kw>
+<if>
+<branch type="IF" condition="${resp.status_code} == 201">
+<kw name="Append To List" owner="Collections">
+<arg>${BOOKINGS}</arg>
+<arg>${{ {'id': $resp.json()['reservation']['id'], 'phone': $phone} }}</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.666514" elapsed="0.000370"/>
+</kw>
+<status status="PASS" start="2026-12-09T20:12:39.666281" elapsed="0.000638"/>
+</branch>
+<status status="PASS" start="2026-12-09T20:12:39.666257" elapsed="0.000686"/>
+</if>
+<return>
+<value>${resp}</value>
+<status status="PASS" start="2026-12-09T20:12:39.666973" elapsed="0.000032"/>
+</return>
+<msg time="2026-12-09T20:12:39.667091" level="INFO">${resp} = &lt;Response [201]&gt;</msg>
+<var>${resp}</var>
+<arg>${table}</arg>
+<arg>${time}</arg>
+<arg>${name}</arg>
+<status status="PASS" start="2026-12-09T20:12:39.661645" elapsed="0.005464"/>
+</kw>
+<kw name="Status Should Be" owner="RequestsLibrary">
+<arg>201</arg>
+<arg>${resp}</arg>
+<doc>Fails if response status code is different than the expected.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.667219" elapsed="0.000134"/>
+</kw>
+<kw name="Should Be Equal" owner="BuiltIn">
+<arg>${resp.json()}[reservation][table][id]</arg>
+<arg>${table}</arg>
+<doc>Fails if the given objects are unequal.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.667462" elapsed="0.000397"/>
+</kw>
+<kw name="Get From List" owner="Collections">
+<msg time="2026-12-09T20:12:39.668096" level="INFO">${last} = {'id': '8EN3-9EZA', 'phone': '0151 0934764'}</msg>
+<var>${last}</var>
+<arg>${BOOKINGS}</arg>
+<arg>-1</arg>
+<doc>Returns the value specified with an `index` from `list`.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.667970" elapsed="0.000145"/>
+</kw>
+<return>
+<value>${last}[id]</value>
+<value>${last}[phone]</value>
+<status status="PASS" start="2026-12-09T20:12:39.668150" elapsed="0.000029"/>
+</return>
+<arg>${TABLE}</arg>
+<arg>${TIME}</arg>
+<arg>Guest A</arg>
+<status status="PASS" start="2026-12-09T20:12:39.661259" elapsed="0.006994"/>
+</kw>
+<for flavor="IN">
+<iter>
+<kw name="Send Booking">
+<kw name="Generate Random String" owner="String">
+<msg time="2026-12-09T20:12:39.669749" level="INFO">${digits} = 8794084</msg>
+<var>${digits}</var>
+<arg>7</arg>
+<arg>[NUMBERS]</arg>
+<doc>Generates a string with a desired `length` from the given `chars`.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.668897" elapsed="0.000888"/>
+</kw>
+<kw name="Set Variable" owner="BuiltIn">
+<msg time="2026-12-09T20:12:39.670167" level="INFO">${phone} = 0151 8794084</msg>
+<var>${phone}</var>
+<arg>0151 ${digits}</arg>
+<doc>Returns the given values which can then be assigned to a variable.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.669911" elapsed="0.000275"/>
+</kw>
+<kw name="Create Dictionary" owner="BuiltIn">
+<msg time="2026-12-09T20:12:39.670626" level="INFO">${body} = {'date': '2026-12-17', 'time': '18:00', 'guests': 4, 'tableId': 'T4', 'name': 'Guest B', 'phone': '0151 8794084'}</msg>
+<var>${body}</var>
+<arg>date=${DATE}</arg>
+<arg>time=${time}</arg>
+<arg>guests=${4}</arg>
+<arg>tableId=${table}</arg>
+<arg>name=${name}</arg>
+<arg>phone=${phone}</arg>
+<doc>Creates and returns a dictionary based on the given `items`.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.670300" elapsed="0.000344"/>
+</kw>
+<kw name="POST On Session" owner="RequestsLibrary">
+<msg time="2026-12-09T20:12:39.673524" level="INFO">POST Request : url=http://localhost:3001/api/reservations 
+ path_url=/api/reservations 
+ headers={'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Length': '113', 'Content-Type': 'application/json'} 
+ body=b'{"date": "2026-12-17", "time": "18:00", "guests": 4, "tableId": "T4", "name": "Guest B", "phone": "0151 8794084"}' 
+ </msg>
+<msg time="2026-12-09T20:12:39.673597" level="INFO">POST Response : url=http://localhost:3001/api/reservations 
+ status=201, reason=Created 
+ headers={'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'", 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', 'Cross-Origin-Opener-Policy': 'same-origin', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': '348', 'Date': 'Wed, 09 Dec 2026 20:12:39 GMT', 'Connection': 'keep-alive', 'Keep-Alive': 'timeout=5'} 
+ body={"reservation":{"id":"JX60-8C2D","date":"2026-12-17","time":"18:00","guests":4,"table":{"id":"T4","seats":4,"area":"main"},"name":"Guest B","phone":"0151 8794084","allergens":[],"notes":"","preorder":null,"status":"booked","createdAt":"2026-12-08T09:00:13.344Z","orders":[],"permissions":{"canCancel":true,"canEditPreorder":true,"canOrder":false}}} 
+ </msg>
+<msg time="2026-12-09T20:12:39.673784" level="INFO">${resp} = &lt;Response [201]&gt;</msg>
+<var>${resp}</var>
+<arg>app</arg>
+<arg>/api/reservations</arg>
+<arg>json=${body}</arg>
+<arg>expected_status=any</arg>
+<doc>Sends a POST request on a previously created HTTP Session.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.670767" elapsed="0.003039"/>
+</kw>
+<if>
+<branch type="IF" condition="${resp.status_code} == 201">
+<kw name="Append To List" owner="Collections">
+<arg>${BOOKINGS}</arg>
+<arg>${{ {'id': $resp.json()['reservation']['id'], 'phone': $phone} }}</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.674124" elapsed="0.000316"/>
+</kw>
+<status status="PASS" start="2026-12-09T20:12:39.673898" elapsed="0.000576"/>
+</branch>
+<status status="PASS" start="2026-12-09T20:12:39.673875" elapsed="0.000621"/>
+</if>
+<return>
+<value>${resp}</value>
+<status status="PASS" start="2026-12-09T20:12:39.674526" elapsed="0.000030"/>
+</return>
+<msg time="2026-12-09T20:12:39.674651" level="INFO">${resp} = &lt;Response [201]&gt;</msg>
+<var>${resp}</var>
+<arg>${TABLE}</arg>
+<arg>${slot}</arg>
+<arg>Guest B</arg>
+<status status="PASS" start="2026-12-09T20:12:39.668542" elapsed="0.006151"/>
+</kw>
+<kw name="Status Should Be" owner="RequestsLibrary">
+<msg time="2026-12-09T20:12:39.675055" level="FAIL">18:00 overlaps with 19:00 Url: http://localhost:3001/api/reservations Expected status: 201 != 409</msg>
+<arg>409</arg>
+<arg>${resp}</arg>
+<arg>msg=${slot} overlaps with ${TIME}</arg>
+<doc>Fails if response status code is different than the expected.</doc>
+<status status="FAIL" start="2026-12-09T20:12:39.674817" elapsed="0.000790">18:00 overlaps with 19:00 Url: http://localhost:3001/api/reservations Expected status: 201 != 409</status>
+</kw>
+<var name="${slot}">18:00</var>
+<status status="FAIL" start="2026-12-09T20:12:39.668403" elapsed="0.007314">18:00 overlaps with 19:00 Url: http://localhost:3001/api/reservations Expected status: 201 != 409</status>
+</iter>
+<var>${slot}</var>
+<value>18:00</value>
+<value>18:30</value>
+<value>19:30</value>
+<value>20:00</value>
+<status status="FAIL" start="2026-12-09T20:12:39.668299" elapsed="0.007473">18:00 overlaps with 19:00 Url: http://localhost:3001/api/reservations Expected status: 201 != 409</status>
+</for>
+<kw name="Table Should Be Offered">
+<arg>${TABLE}</arg>
+<arg>17:30</arg>
+<status status="NOT RUN" start="2026-12-09T20:12:39.675932" elapsed="0.000021"/>
+</kw>
+<kw name="Table Should Be Offered">
+<arg>${TABLE}</arg>
+<arg>20:30</arg>
+<status status="NOT RUN" start="2026-12-09T20:12:39.676022" elapsed="0.000011"/>
+</kw>
+<kw name="Cancel All Test Bookings" type="TEARDOWN">
+<for flavor="IN">
+<iter>
+<kw name="POST On Session" owner="RequestsLibrary">
+<msg time="2026-12-09T20:12:39.679137" level="INFO">POST Request : url=http://localhost:3001/api/customer/cancel 
+ path_url=/api/customer/cancel 
+ headers={'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Length': '44', 'Content-Type': 'application/json'} 
+ body=b'{"id": "8EN3-9EZA", "phone": "0151 0934764"}' 
+ </msg>
+<msg time="2026-12-09T20:12:39.679211" level="INFO">POST Response : url=http://localhost:3001/api/customer/cancel 
+ status=200, reason=OK 
+ headers={'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'", 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', 'Cross-Origin-Opener-Policy': 'same-origin', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': '353', 'Date': 'Wed, 09 Dec 2026 20:12:39 GMT', 'Connection': 'keep-alive', 'Keep-Alive': 'timeout=5'} 
+ body={"reservation":{"id":"8EN3-9EZA","date":"2026-12-17","time":"19:00","guests":4,"table":{"id":"T4","seats":4,"area":"main"},"name":"Guest A","phone":"0151 0934764","allergens":[],"notes":"","preorder":null,"status":"cancelled","createdAt":"2026-12-08T09:00:13.337Z","orders":[],"permissions":{"canCancel":false,"canEditPreorder":false,"canOrder":false}}} 
+ </msg>
+<arg>app</arg>
+<arg>/api/customer/cancel</arg>
+<arg>json=${b}</arg>
+<arg>expected_status=any</arg>
+<doc>Sends a POST request on a previously created HTTP Session.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.676559" elapsed="0.002705"/>
+</kw>
+<var name="${b}">{'id': '8EN3-9EZA', 'phone': '0151 0934764'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.676482" elapsed="0.002822"/>
+</iter>
+<iter>
+<kw name="POST On Session" owner="RequestsLibrary">
+<msg time="2026-12-09T20:12:39.682040" level="INFO">POST Request : url=http://localhost:3001/api/customer/cancel 
+ path_url=/api/customer/cancel 
+ headers={'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Length': '44', 'Content-Type': 'application/json'} 
+ body=b'{"id": "JX60-8C2D", "phone": "0151 8794084"}' 
+ </msg>
+<msg time="2026-12-09T20:12:39.682114" level="INFO">POST Response : url=http://localhost:3001/api/customer/cancel 
+ status=200, reason=OK 
+ headers={'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'", 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', 'Cross-Origin-Opener-Policy': 'same-origin', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': '353', 'Date': 'Wed, 09 Dec 2026 20:12:39 GMT', 'Connection': 'keep-alive', 'Keep-Alive': 'timeout=5'} 
+ body={"reservation":{"id":"JX60-8C2D","date":"2026-12-17","time":"18:00","guests":4,"table":{"id":"T4","seats":4,"area":"main"},"name":"Guest B","phone":"0151 8794084","allergens":[],"notes":"","preorder":null,"status":"cancelled","createdAt":"2026-12-08T09:00:13.344Z","orders":[],"permissions":{"canCancel":false,"canEditPreorder":false,"canOrder":false}}} 
+ </msg>
+<arg>app</arg>
+<arg>/api/customer/cancel</arg>
+<arg>json=${b}</arg>
+<arg>expected_status=any</arg>
+<doc>Sends a POST request on a previously created HTTP Session.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.679504" elapsed="0.002679"/>
+</kw>
+<var name="${b}">{'id': 'JX60-8C2D', 'phone': '0151 8794084'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.679406" elapsed="0.002819"/>
+</iter>
+<var>${b}</var>
+<value>@{BOOKINGS}</value>
+<status status="PASS" start="2026-12-09T20:12:39.676393" elapsed="0.005859"/>
+</for>
+<kw name="Create List" owner="BuiltIn">
+<msg time="2026-12-09T20:12:39.682606" level="INFO">${empty} = []</msg>
+<var>${empty}</var>
+<doc>Creates and returns a list containing the given items.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.682362" elapsed="0.000260"/>
+</kw>
+<kw name="Set Suite Variable" owner="BuiltIn">
+<msg time="2026-12-09T20:12:39.683074" level="INFO">@{BOOKINGS} = [ ]</msg>
+<arg>@{BOOKINGS}</arg>
+<arg>@{empty}</arg>
+<doc>Makes the variable available everywhere within the scope of the current suite.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.682809" elapsed="0.000292"/>
+</kw>
+<status status="PASS" start="2026-12-09T20:12:39.676235" elapsed="0.006904"/>
+</kw>
+<doc>Boundary values. A reservation blocks the table for 90 minutes:
+18:00 and 20:00 overlap with 19:00, 17:30 and 20:30 do not.</doc>
+<tag>boundary</tag>
+<tag>double-booking</tag>
+<status status="FAIL" start="2026-12-09T20:12:39.660647" elapsed="0.022529">18:00 overlaps with 19:00 Url: http://localhost:3001/api/reservations Expected status: 201 != 409</status>
+</test>
+<test id="s1-t3" name="TC-DB-3 Many guests pressing Reserve at the same moment: exactly one wins" line="53">
+<kw name="Send Parallel Bookings" owner="ParallelBooking">
+<msg time="2026-12-09T20:12:39.735737" level="INFO">${results} = [{'status': 201, 'code': None, 'id': 'XJZB-S96E', 'phone': '0151 4763714'}, {'status': 201, 'code': None, 'id': '1XR4-PARS', 'phone': '0151 3482535'}, {'status': 201, 'code': None, 'id': 'WGYB-CA46', ...</msg>
+<var>${results}</var>
+<arg>${BASE_URL}</arg>
+<arg>${PARALLEL}</arg>
+<arg>${DATE}</arg>
+<arg>${TIME}</arg>
+<arg>4</arg>
+<arg>${TABLE}</arg>
+<doc>Sends `count` bookings for the same table and time at once.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.683741" elapsed="0.052099"/>
+</kw>
+<kw name="Evaluate" owner="BuiltIn">
+<msg time="2026-12-09T20:12:39.736715" level="INFO">${created} = [{'status': 201, 'code': None, 'id': 'XJZB-S96E', 'phone': '0151 4763714'}, {'status': 201, 'code': None, 'id': '1XR4-PARS', 'phone': '0151 3482535'}, {'status': 201, 'code': None, 'id': 'WGYB-CA46', ...</msg>
+<var>${created}</var>
+<arg>[r for r in $results if r['status'] == 201]</arg>
+<doc>Evaluates the given expression in Python and returns the result.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.736047" elapsed="0.000728"/>
+</kw>
+<kw name="Evaluate" owner="BuiltIn">
+<msg time="2026-12-09T20:12:39.737175" level="INFO">${taken} = []</msg>
+<var>${taken}</var>
+<arg>[r for r in $results if r['status'] == 409 and r['code'] == 'TABLE_TAKEN']</arg>
+<doc>Evaluates the given expression in Python and returns the result.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.736882" elapsed="0.000310"/>
+</kw>
+<for flavor="IN">
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${BOOKINGS}</arg>
+<arg>${{ {'id': $r['id'], 'phone': $r['phone']} }}</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.737404" elapsed="0.000207"/>
+</kw>
+<var name="${r}">{'status': 201, 'code': None, 'id': 'XJZB-S96E', 'phone': '0151 4763714'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.737340" elapsed="0.000293"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${BOOKINGS}</arg>
+<arg>${{ {'id': $r['id'], 'phone': $r['phone']} }}</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.737842" elapsed="0.000205"/>
+</kw>
+<var name="${r}">{'status': 201, 'code': None, 'id': '1XR4-PARS', 'phone': '0151 3482535'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.737724" elapsed="0.000347"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${BOOKINGS}</arg>
+<arg>${{ {'id': $r['id'], 'phone': $r['phone']} }}</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.738194" elapsed="0.000156"/>
+</kw>
+<var name="${r}">{'status': 201, 'code': None, 'id': 'WGYB-CA46', 'phone': '0151 0439406'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.738140" elapsed="0.000230"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${BOOKINGS}</arg>
+<arg>${{ {'id': $r['id'], 'phone': $r['phone']} }}</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.738459" elapsed="0.000133"/>
+</kw>
+<var name="${r}">{'status': 201, 'code': None, 'id': 'E9EG-6PXV', 'phone': '0151 7993749'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.738412" elapsed="0.000199"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${BOOKINGS}</arg>
+<arg>${{ {'id': $r['id'], 'phone': $r['phone']} }}</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.738718" elapsed="0.000138"/>
+</kw>
+<var name="${r}">{'status': 201, 'code': None, 'id': 'ND0V-CRA4', 'phone': '0151 9672876'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.738652" elapsed="0.000222"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${BOOKINGS}</arg>
+<arg>${{ {'id': $r['id'], 'phone': $r['phone']} }}</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.738960" elapsed="0.000129"/>
+</kw>
+<var name="${r}">{'status': 201, 'code': None, 'id': '78Y6-1Q1A', 'phone': '0151 6016657'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.738915" elapsed="0.000191"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${BOOKINGS}</arg>
+<arg>${{ {'id': $r['id'], 'phone': $r['phone']} }}</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.739187" elapsed="0.000122"/>
+</kw>
+<var name="${r}">{'status': 201, 'code': None, 'id': '1SYS-ACZ1', 'phone': '0151 9412840'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.739145" elapsed="0.000181"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${BOOKINGS}</arg>
+<arg>${{ {'id': $r['id'], 'phone': $r['phone']} }}</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.739409" elapsed="0.000121"/>
+</kw>
+<var name="${r}">{'status': 201, 'code': None, 'id': '88VG-4MQF', 'phone': '0151 0195424'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.739366" elapsed="0.000180"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${BOOKINGS}</arg>
+<arg>${{ {'id': $r['id'], 'phone': $r['phone']} }}</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.739627" elapsed="0.000164"/>
+</kw>
+<var name="${r}">{'status': 201, 'code': None, 'id': 'P6T9-166X', 'phone': '0151 1673130'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.739584" elapsed="0.000226"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${BOOKINGS}</arg>
+<arg>${{ {'id': $r['id'], 'phone': $r['phone']} }}</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.739896" elapsed="0.000126"/>
+</kw>
+<var name="${r}">{'status': 201, 'code': None, 'id': 'CZTM-3D74', 'phone': '0151 1926094'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.739850" elapsed="0.000189"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${BOOKINGS}</arg>
+<arg>${{ {'id': $r['id'], 'phone': $r['phone']} }}</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.740121" elapsed="0.000124"/>
+</kw>
+<var name="${r}">{'status': 201, 'code': None, 'id': 'VFT4-WQ9E', 'phone': '0151 8546330'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.740078" elapsed="0.000183"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${BOOKINGS}</arg>
+<arg>${{ {'id': $r['id'], 'phone': $r['phone']} }}</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.740341" elapsed="0.000120"/>
+</kw>
+<var name="${r}">{'status': 201, 'code': None, 'id': 'A800-ZK28', 'phone': '0151 3187375'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.740300" elapsed="0.000178"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${BOOKINGS}</arg>
+<arg>${{ {'id': $r['id'], 'phone': $r['phone']} }}</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.740557" elapsed="0.000205"/>
+</kw>
+<var name="${r}">{'status': 201, 'code': None, 'id': '1YPN-21KN', 'phone': '0151 0888437'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.740515" elapsed="0.000267"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${BOOKINGS}</arg>
+<arg>${{ {'id': $r['id'], 'phone': $r['phone']} }}</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.740871" elapsed="0.000131"/>
+</kw>
+<var name="${r}">{'status': 201, 'code': None, 'id': '5ZBZ-37R2', 'phone': '0151 9858961'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.740825" elapsed="0.000193"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${BOOKINGS}</arg>
+<arg>${{ {'id': $r['id'], 'phone': $r['phone']} }}</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.741096" elapsed="0.000115"/>
+</kw>
+<var name="${r}">{'status': 201, 'code': None, 'id': '4VQ7-39J4', 'phone': '0151 7609018'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.741055" elapsed="0.000172"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${BOOKINGS}</arg>
+<arg>${{ {'id': $r['id'], 'phone': $r['phone']} }}</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.741303" elapsed="0.000118"/>
+</kw>
+<var name="${r}">{'status': 201, 'code': None, 'id': 'YTVX-YYCF', 'phone': '0151 8352581'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.741262" elapsed="0.000215"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${BOOKINGS}</arg>
+<arg>${{ {'id': $r['id'], 'phone': $r['phone']} }}</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.741566" elapsed="0.000156"/>
+</kw>
+<var name="${r}">{'status': 201, 'code': None, 'id': '6R4M-VPGK', 'phone': '0151 8051169'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.741520" elapsed="0.000222"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${BOOKINGS}</arg>
+<arg>${{ {'id': $r['id'], 'phone': $r['phone']} }}</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.741829" elapsed="0.000125"/>
+</kw>
+<var name="${r}">{'status': 201, 'code': None, 'id': 'JF50-ZH1A', 'phone': '0151 4381971'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.741784" elapsed="0.000187"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${BOOKINGS}</arg>
+<arg>${{ {'id': $r['id'], 'phone': $r['phone']} }}</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.742053" elapsed="0.000118"/>
+</kw>
+<var name="${r}">{'status': 201, 'code': None, 'id': 'YK22-NYY9', 'phone': '0151 7791576'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.742011" elapsed="0.000178"/>
+</iter>
+<iter>
+<kw name="Append To List" owner="Collections">
+<arg>${BOOKINGS}</arg>
+<arg>${{ {'id': $r['id'], 'phone': $r['phone']} }}</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.742269" elapsed="0.000121"/>
+</kw>
+<var name="${r}">{'status': 201, 'code': None, 'id': '7CB0-2A8C', 'phone': '0151 7316230'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.742227" elapsed="0.000181"/>
+</iter>
+<var>${r}</var>
+<value>@{created}</value>
+<status status="PASS" start="2026-12-09T20:12:39.737234" elapsed="0.005189"/>
+</for>
+<kw name="Get Length" owner="BuiltIn">
+<msg time="2026-12-09T20:12:39.742904" level="INFO">Length is 20.</msg>
+<msg time="2026-12-09T20:12:39.743000" level="INFO">${n_created} = 20</msg>
+<var>${n_created}</var>
+<arg>${created}</arg>
+<doc>Returns and logs the length of the given item as an integer.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.742492" elapsed="0.000544"/>
+</kw>
+<kw name="Length Should Be" owner="BuiltIn">
+<msg time="2026-12-09T20:12:39.743426" level="INFO">Length is 20.</msg>
+<msg time="2026-12-09T20:12:39.743496" level="FAIL">Exactly one booking must be saved, but 20 of 20 were saved</msg>
+<arg>${created}</arg>
+<arg>1</arg>
+<arg>msg=Exactly one booking must be saved, but ${n_created} of ${PARALLEL} were saved</arg>
+<doc>Verifies that the length of the given item is correct.</doc>
+<status status="FAIL" start="2026-12-09T20:12:39.743112" elapsed="0.000451">Exactly one booking must be saved, but 20 of 20 were saved</status>
+</kw>
+<kw name="Evaluate" owner="BuiltIn">
+<var>${expected_taken}</var>
+<arg>${PARALLEL} - 1</arg>
+<doc>Evaluates the given expression in Python and returns the result.</doc>
+<status status="NOT RUN" start="2026-12-09T20:12:39.743662" elapsed="0.000036"/>
+</kw>
+<kw name="Length Should Be" owner="BuiltIn">
+<arg>${taken}</arg>
+<arg>${expected_taken}</arg>
+<arg>msg=All other guests must get TABLE_TAKEN</arg>
+<doc>Verifies that the length of the given item is correct.</doc>
+<status status="NOT RUN" start="2026-12-09T20:12:39.743754" elapsed="0.000010"/>
+</kw>
+<kw name="Table Should Not Be Offered">
+<arg>${TABLE}</arg>
+<arg>${TIME}</arg>
+<status status="NOT RUN" start="2026-12-09T20:12:39.743872" elapsed="0.000016"/>
+</kw>
+<kw name="Cancel All Test Bookings" type="TEARDOWN">
+<for flavor="IN">
+<iter>
+<kw name="POST On Session" owner="RequestsLibrary">
+<msg time="2026-12-09T20:12:39.747476" level="INFO">POST Request : url=http://localhost:3001/api/customer/cancel 
+ path_url=/api/customer/cancel 
+ headers={'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Length': '44', 'Content-Type': 'application/json'} 
+ body=b'{"id": "XJZB-S96E", "phone": "0151 4763714"}' 
+ </msg>
+<msg time="2026-12-09T20:12:39.747560" level="INFO">POST Response : url=http://localhost:3001/api/customer/cancel 
+ status=200, reason=OK 
+ headers={'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'", 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', 'Cross-Origin-Opener-Policy': 'same-origin', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': '362', 'Date': 'Wed, 09 Dec 2026 20:12:39 GMT', 'Connection': 'keep-alive', 'Keep-Alive': 'timeout=5'} 
+ body={"reservation":{"id":"XJZB-S96E","date":"2026-12-17","time":"19:00","guests":4,"table":{"id":"T4","seats":4,"area":"main"},"name":"Robot Parallel 0","phone":"0151 4763714","allergens":[],"notes":"","preorder":null,"status":"cancelled","createdAt":"2026-12-08T09:00:13.404Z","orders":[],"permissions":{"canCancel":false,"canEditPreorder":false,"canOrder":false}}} 
+ </msg>
+<arg>app</arg>
+<arg>/api/customer/cancel</arg>
+<arg>json=${b}</arg>
+<arg>expected_status=any</arg>
+<doc>Sends a POST request on a previously created HTTP Session.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.744348" elapsed="0.003280"/>
+</kw>
+<var name="${b}">{'id': 'XJZB-S96E', 'phone': '0151 4763714'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.744294" elapsed="0.003400"/>
+</iter>
+<iter>
+<kw name="POST On Session" owner="RequestsLibrary">
+<msg time="2026-12-09T20:12:39.750332" level="INFO">POST Request : url=http://localhost:3001/api/customer/cancel 
+ path_url=/api/customer/cancel 
+ headers={'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Length': '44', 'Content-Type': 'application/json'} 
+ body=b'{"id": "1XR4-PARS", "phone": "0151 3482535"}' 
+ </msg>
+<msg time="2026-12-09T20:12:39.750389" level="INFO">POST Response : url=http://localhost:3001/api/customer/cancel 
+ status=200, reason=OK 
+ headers={'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'", 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', 'Cross-Origin-Opener-Policy': 'same-origin', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': '362', 'Date': 'Wed, 09 Dec 2026 20:12:39 GMT', 'Connection': 'keep-alive', 'Keep-Alive': 'timeout=5'} 
+ body={"reservation":{"id":"1XR4-PARS","date":"2026-12-17","time":"19:00","guests":4,"table":{"id":"T4","seats":4,"area":"main"},"name":"Robot Parallel 1","phone":"0151 3482535","allergens":[],"notes":"","preorder":null,"status":"cancelled","createdAt":"2026-12-08T09:00:13.376Z","orders":[],"permissions":{"canCancel":false,"canEditPreorder":false,"canOrder":false}}} 
+ </msg>
+<arg>app</arg>
+<arg>/api/customer/cancel</arg>
+<arg>json=${b}</arg>
+<arg>expected_status=any</arg>
+<doc>Sends a POST request on a previously created HTTP Session.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.747905" elapsed="0.002537"/>
+</kw>
+<var name="${b}">{'id': '1XR4-PARS', 'phone': '0151 3482535'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.747805" elapsed="0.002671"/>
+</iter>
+<iter>
+<kw name="POST On Session" owner="RequestsLibrary">
+<msg time="2026-12-09T20:12:39.752891" level="INFO">POST Request : url=http://localhost:3001/api/customer/cancel 
+ path_url=/api/customer/cancel 
+ headers={'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Length': '44', 'Content-Type': 'application/json'} 
+ body=b'{"id": "WGYB-CA46", "phone": "0151 0439406"}' 
+ </msg>
+<msg time="2026-12-09T20:12:39.752990" level="INFO">POST Response : url=http://localhost:3001/api/customer/cancel 
+ status=200, reason=OK 
+ headers={'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'", 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', 'Cross-Origin-Opener-Policy': 'same-origin', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': '362', 'Date': 'Wed, 09 Dec 2026 20:12:39 GMT', 'Connection': 'keep-alive', 'Keep-Alive': 'timeout=5'} 
+ body={"reservation":{"id":"WGYB-CA46","date":"2026-12-17","time":"19:00","guests":4,"table":{"id":"T4","seats":4,"area":"main"},"name":"Robot Parallel 2","phone":"0151 0439406","allergens":[],"notes":"","preorder":null,"status":"cancelled","createdAt":"2026-12-08T09:00:13.388Z","orders":[],"permissions":{"canCancel":false,"canEditPreorder":false,"canOrder":false}}} 
+ </msg>
+<arg>app</arg>
+<arg>/api/customer/cancel</arg>
+<arg>json=${b}</arg>
+<arg>expected_status=any</arg>
+<doc>Sends a POST request on a previously created HTTP Session.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.750643" elapsed="0.002401"/>
+</kw>
+<var name="${b}">{'id': 'WGYB-CA46', 'phone': '0151 0439406'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.750561" elapsed="0.002516"/>
+</iter>
+<iter>
+<kw name="POST On Session" owner="RequestsLibrary">
+<msg time="2026-12-09T20:12:39.755431" level="INFO">POST Request : url=http://localhost:3001/api/customer/cancel 
+ path_url=/api/customer/cancel 
+ headers={'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Length': '44', 'Content-Type': 'application/json'} 
+ body=b'{"id": "E9EG-6PXV", "phone": "0151 7993749"}' 
+ </msg>
+<msg time="2026-12-09T20:12:39.755482" level="INFO">POST Response : url=http://localhost:3001/api/customer/cancel 
+ status=200, reason=OK 
+ headers={'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'", 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', 'Cross-Origin-Opener-Policy': 'same-origin', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': '362', 'Date': 'Wed, 09 Dec 2026 20:12:39 GMT', 'Connection': 'keep-alive', 'Keep-Alive': 'timeout=5'} 
+ body={"reservation":{"id":"E9EG-6PXV","date":"2026-12-17","time":"19:00","guests":4,"table":{"id":"T4","seats":4,"area":"main"},"name":"Robot Parallel 3","phone":"0151 7993749","allergens":[],"notes":"","preorder":null,"status":"cancelled","createdAt":"2026-12-08T09:00:13.400Z","orders":[],"permissions":{"canCancel":false,"canEditPreorder":false,"canOrder":false}}} 
+ </msg>
+<arg>app</arg>
+<arg>/api/customer/cancel</arg>
+<arg>json=${b}</arg>
+<arg>expected_status=any</arg>
+<doc>Sends a POST request on a previously created HTTP Session.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.753228" elapsed="0.002304"/>
+</kw>
+<var name="${b}">{'id': 'E9EG-6PXV', 'phone': '0151 7993749'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.753155" elapsed="0.002409"/>
+</iter>
+<iter>
+<kw name="POST On Session" owner="RequestsLibrary">
+<msg time="2026-12-09T20:12:39.758193" level="INFO">POST Request : url=http://localhost:3001/api/customer/cancel 
+ path_url=/api/customer/cancel 
+ headers={'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Length': '44', 'Content-Type': 'application/json'} 
+ body=b'{"id": "ND0V-CRA4", "phone": "0151 9672876"}' 
+ </msg>
+<msg time="2026-12-09T20:12:39.758258" level="INFO">POST Response : url=http://localhost:3001/api/customer/cancel 
+ status=200, reason=OK 
+ headers={'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'", 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', 'Cross-Origin-Opener-Policy': 'same-origin', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': '362', 'Date': 'Wed, 09 Dec 2026 20:12:39 GMT', 'Connection': 'keep-alive', 'Keep-Alive': 'timeout=5'} 
+ body={"reservation":{"id":"ND0V-CRA4","date":"2026-12-17","time":"19:00","guests":4,"table":{"id":"T4","seats":4,"area":"main"},"name":"Robot Parallel 4","phone":"0151 9672876","allergens":[],"notes":"","preorder":null,"status":"cancelled","createdAt":"2026-12-08T09:00:13.387Z","orders":[],"permissions":{"canCancel":false,"canEditPreorder":false,"canOrder":false}}} 
+ </msg>
+<arg>app</arg>
+<arg>/api/customer/cancel</arg>
+<arg>json=${b}</arg>
+<arg>expected_status=any</arg>
+<doc>Sends a POST request on a previously created HTTP Session.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.755748" elapsed="0.002566"/>
+</kw>
+<var name="${b}">{'id': 'ND0V-CRA4', 'phone': '0151 9672876'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.755642" elapsed="0.002705"/>
+</iter>
+<iter>
+<kw name="POST On Session" owner="RequestsLibrary">
+<msg time="2026-12-09T20:12:39.761281" level="INFO">POST Request : url=http://localhost:3001/api/customer/cancel 
+ path_url=/api/customer/cancel 
+ headers={'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Length': '44', 'Content-Type': 'application/json'} 
+ body=b'{"id": "78Y6-1Q1A", "phone": "0151 6016657"}' 
+ </msg>
+<msg time="2026-12-09T20:12:39.761336" level="INFO">POST Response : url=http://localhost:3001/api/customer/cancel 
+ status=200, reason=OK 
+ headers={'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'", 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', 'Cross-Origin-Opener-Policy': 'same-origin', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': '362', 'Date': 'Wed, 09 Dec 2026 20:12:39 GMT', 'Connection': 'keep-alive', 'Keep-Alive': 'timeout=5'} 
+ body={"reservation":{"id":"78Y6-1Q1A","date":"2026-12-17","time":"19:00","guests":4,"table":{"id":"T4","seats":4,"area":"main"},"name":"Robot Parallel 5","phone":"0151 6016657","allergens":[],"notes":"","preorder":null,"status":"cancelled","createdAt":"2026-12-08T09:00:13.385Z","orders":[],"permissions":{"canCancel":false,"canEditPreorder":false,"canOrder":false}}} 
+ </msg>
+<arg>app</arg>
+<arg>/api/customer/cancel</arg>
+<arg>json=${b}</arg>
+<arg>expected_status=any</arg>
+<doc>Sends a POST request on a previously created HTTP Session.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.758519" elapsed="0.002868"/>
+</kw>
+<var name="${b}">{'id': '78Y6-1Q1A', 'phone': '0151 6016657'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.758434" elapsed="0.002985"/>
+</iter>
+<iter>
+<kw name="POST On Session" owner="RequestsLibrary">
+<msg time="2026-12-09T20:12:39.764398" level="INFO">POST Request : url=http://localhost:3001/api/customer/cancel 
+ path_url=/api/customer/cancel 
+ headers={'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Length': '44', 'Content-Type': 'application/json'} 
+ body=b'{"id": "1SYS-ACZ1", "phone": "0151 9412840"}' 
+ </msg>
+<msg time="2026-12-09T20:12:39.764447" level="INFO">POST Response : url=http://localhost:3001/api/customer/cancel 
+ status=200, reason=OK 
+ headers={'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'", 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', 'Cross-Origin-Opener-Policy': 'same-origin', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': '362', 'Date': 'Wed, 09 Dec 2026 20:12:39 GMT', 'Connection': 'keep-alive', 'Keep-Alive': 'timeout=5'} 
+ body={"reservation":{"id":"1SYS-ACZ1","date":"2026-12-17","time":"19:00","guests":4,"table":{"id":"T4","seats":4,"area":"main"},"name":"Robot Parallel 6","phone":"0151 9412840","allergens":[],"notes":"","preorder":null,"status":"cancelled","createdAt":"2026-12-08T09:00:13.388Z","orders":[],"permissions":{"canCancel":false,"canEditPreorder":false,"canOrder":false}}} 
+ </msg>
+<arg>app</arg>
+<arg>/api/customer/cancel</arg>
+<arg>json=${b}</arg>
+<arg>expected_status=any</arg>
+<doc>Sends a POST request on a previously created HTTP Session.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.761589" elapsed="0.002938"/>
+</kw>
+<var name="${b}">{'id': '1SYS-ACZ1', 'phone': '0151 9412840'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.761504" elapsed="0.003055"/>
+</iter>
+<iter>
+<kw name="POST On Session" owner="RequestsLibrary">
+<msg time="2026-12-09T20:12:39.767449" level="INFO">POST Request : url=http://localhost:3001/api/customer/cancel 
+ path_url=/api/customer/cancel 
+ headers={'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Length': '44', 'Content-Type': 'application/json'} 
+ body=b'{"id": "88VG-4MQF", "phone": "0151 0195424"}' 
+ </msg>
+<msg time="2026-12-09T20:12:39.767508" level="INFO">POST Response : url=http://localhost:3001/api/customer/cancel 
+ status=200, reason=OK 
+ headers={'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'", 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', 'Cross-Origin-Opener-Policy': 'same-origin', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': '362', 'Date': 'Wed, 09 Dec 2026 20:12:39 GMT', 'Connection': 'keep-alive', 'Keep-Alive': 'timeout=5'} 
+ body={"reservation":{"id":"88VG-4MQF","date":"2026-12-17","time":"19:00","guests":4,"table":{"id":"T4","seats":4,"area":"main"},"name":"Robot Parallel 7","phone":"0151 0195424","allergens":[],"notes":"","preorder":null,"status":"cancelled","createdAt":"2026-12-08T09:00:13.385Z","orders":[],"permissions":{"canCancel":false,"canEditPreorder":false,"canOrder":false}}} 
+ </msg>
+<arg>app</arg>
+<arg>/api/customer/cancel</arg>
+<arg>json=${b}</arg>
+<arg>expected_status=any</arg>
+<doc>Sends a POST request on a previously created HTTP Session.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.764785" elapsed="0.002775"/>
+</kw>
+<var name="${b}">{'id': '88VG-4MQF', 'phone': '0151 0195424'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.764637" elapsed="0.002955"/>
+</iter>
+<iter>
+<kw name="POST On Session" owner="RequestsLibrary">
+<msg time="2026-12-09T20:12:39.770260" level="INFO">POST Request : url=http://localhost:3001/api/customer/cancel 
+ path_url=/api/customer/cancel 
+ headers={'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Length': '44', 'Content-Type': 'application/json'} 
+ body=b'{"id": "P6T9-166X", "phone": "0151 1673130"}' 
+ </msg>
+<msg time="2026-12-09T20:12:39.770314" level="INFO">POST Response : url=http://localhost:3001/api/customer/cancel 
+ status=200, reason=OK 
+ headers={'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'", 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', 'Cross-Origin-Opener-Policy': 'same-origin', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': '362', 'Date': 'Wed, 09 Dec 2026 20:12:39 GMT', 'Connection': 'keep-alive', 'Keep-Alive': 'timeout=5'} 
+ body={"reservation":{"id":"P6T9-166X","date":"2026-12-17","time":"19:00","guests":4,"table":{"id":"T4","seats":4,"area":"main"},"name":"Robot Parallel 8","phone":"0151 1673130","allergens":[],"notes":"","preorder":null,"status":"cancelled","createdAt":"2026-12-08T09:00:13.385Z","orders":[],"permissions":{"canCancel":false,"canEditPreorder":false,"canOrder":false}}} 
+ </msg>
+<arg>app</arg>
+<arg>/api/customer/cancel</arg>
+<arg>json=${b}</arg>
+<arg>expected_status=any</arg>
+<doc>Sends a POST request on a previously created HTTP Session.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.767788" elapsed="0.002574"/>
+</kw>
+<var name="${b}">{'id': 'P6T9-166X', 'phone': '0151 1673130'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.767702" elapsed="0.002693"/>
+</iter>
+<iter>
+<kw name="POST On Session" owner="RequestsLibrary">
+<msg time="2026-12-09T20:12:39.773059" level="INFO">POST Request : url=http://localhost:3001/api/customer/cancel 
+ path_url=/api/customer/cancel 
+ headers={'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Length': '44', 'Content-Type': 'application/json'} 
+ body=b'{"id": "CZTM-3D74", "phone": "0151 1926094"}' 
+ </msg>
+<msg time="2026-12-09T20:12:39.773112" level="INFO">POST Response : url=http://localhost:3001/api/customer/cancel 
+ status=200, reason=OK 
+ headers={'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'", 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', 'Cross-Origin-Opener-Policy': 'same-origin', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': '362', 'Date': 'Wed, 09 Dec 2026 20:12:39 GMT', 'Connection': 'keep-alive', 'Keep-Alive': 'timeout=5'} 
+ body={"reservation":{"id":"CZTM-3D74","date":"2026-12-17","time":"19:00","guests":4,"table":{"id":"T4","seats":4,"area":"main"},"name":"Robot Parallel 9","phone":"0151 1926094","allergens":[],"notes":"","preorder":null,"status":"cancelled","createdAt":"2026-12-08T09:00:13.402Z","orders":[],"permissions":{"canCancel":false,"canEditPreorder":false,"canOrder":false}}} 
+ </msg>
+<arg>app</arg>
+<arg>/api/customer/cancel</arg>
+<arg>json=${b}</arg>
+<arg>expected_status=any</arg>
+<doc>Sends a POST request on a previously created HTTP Session.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.770555" elapsed="0.002605"/>
+</kw>
+<var name="${b}">{'id': 'CZTM-3D74', 'phone': '0151 1926094'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.770479" elapsed="0.002713"/>
+</iter>
+<iter>
+<kw name="POST On Session" owner="RequestsLibrary">
+<msg time="2026-12-09T20:12:39.775714" level="INFO">POST Request : url=http://localhost:3001/api/customer/cancel 
+ path_url=/api/customer/cancel 
+ headers={'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Length': '44', 'Content-Type': 'application/json'} 
+ body=b'{"id": "VFT4-WQ9E", "phone": "0151 8546330"}' 
+ </msg>
+<msg time="2026-12-09T20:12:39.775765" level="INFO">POST Response : url=http://localhost:3001/api/customer/cancel 
+ status=200, reason=OK 
+ headers={'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'", 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', 'Cross-Origin-Opener-Policy': 'same-origin', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': '363', 'Date': 'Wed, 09 Dec 2026 20:12:39 GMT', 'Connection': 'keep-alive', 'Keep-Alive': 'timeout=5'} 
+ body={"reservation":{"id":"VFT4-WQ9E","date":"2026-12-17","time":"19:00","guests":4,"table":{"id":"T4","seats":4,"area":"main"},"name":"Robot Parallel 10","phone":"0151 8546330","allergens":[],"notes":"","preorder":null,"status":"cancelled","createdAt":"2026-12-08T09:00:13.395Z","orders":[],"permissions":{"canCancel":false,"canEditPreorder":false,"canOrder":false}}} 
+ </msg>
+<arg>app</arg>
+<arg>/api/customer/cancel</arg>
+<arg>json=${b}</arg>
+<arg>expected_status=any</arg>
+<doc>Sends a POST request on a previously created HTTP Session.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.773338" elapsed="0.002475"/>
+</kw>
+<var name="${b}">{'id': 'VFT4-WQ9E', 'phone': '0151 8546330'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.773266" elapsed="0.002617"/>
+</iter>
+<iter>
+<kw name="POST On Session" owner="RequestsLibrary">
+<msg time="2026-12-09T20:12:39.778405" level="INFO">POST Request : url=http://localhost:3001/api/customer/cancel 
+ path_url=/api/customer/cancel 
+ headers={'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Length': '44', 'Content-Type': 'application/json'} 
+ body=b'{"id": "A800-ZK28", "phone": "0151 3187375"}' 
+ </msg>
+<msg time="2026-12-09T20:12:39.778460" level="INFO">POST Response : url=http://localhost:3001/api/customer/cancel 
+ status=200, reason=OK 
+ headers={'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'", 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', 'Cross-Origin-Opener-Policy': 'same-origin', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': '363', 'Date': 'Wed, 09 Dec 2026 20:12:39 GMT', 'Connection': 'keep-alive', 'Keep-Alive': 'timeout=5'} 
+ body={"reservation":{"id":"A800-ZK28","date":"2026-12-17","time":"19:00","guests":4,"table":{"id":"T4","seats":4,"area":"main"},"name":"Robot Parallel 11","phone":"0151 3187375","allergens":[],"notes":"","preorder":null,"status":"cancelled","createdAt":"2026-12-08T09:00:13.391Z","orders":[],"permissions":{"canCancel":false,"canEditPreorder":false,"canOrder":false}}} 
+ </msg>
+<arg>app</arg>
+<arg>/api/customer/cancel</arg>
+<arg>json=${b}</arg>
+<arg>expected_status=any</arg>
+<doc>Sends a POST request on a previously created HTTP Session.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.776069" elapsed="0.002445"/>
+</kw>
+<var name="${b}">{'id': 'A800-ZK28', 'phone': '0151 3187375'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.775994" elapsed="0.002554"/>
+</iter>
+<iter>
+<kw name="POST On Session" owner="RequestsLibrary">
+<msg time="2026-12-09T20:12:39.781174" level="INFO">POST Request : url=http://localhost:3001/api/customer/cancel 
+ path_url=/api/customer/cancel 
+ headers={'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Length': '44', 'Content-Type': 'application/json'} 
+ body=b'{"id": "1YPN-21KN", "phone": "0151 0888437"}' 
+ </msg>
+<msg time="2026-12-09T20:12:39.781231" level="INFO">POST Response : url=http://localhost:3001/api/customer/cancel 
+ status=200, reason=OK 
+ headers={'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'", 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', 'Cross-Origin-Opener-Policy': 'same-origin', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': '363', 'Date': 'Wed, 09 Dec 2026 20:12:39 GMT', 'Connection': 'keep-alive', 'Keep-Alive': 'timeout=5'} 
+ body={"reservation":{"id":"1YPN-21KN","date":"2026-12-17","time":"19:00","guests":4,"table":{"id":"T4","seats":4,"area":"main"},"name":"Robot Parallel 12","phone":"0151 0888437","allergens":[],"notes":"","preorder":null,"status":"cancelled","createdAt":"2026-12-08T09:00:13.393Z","orders":[],"permissions":{"canCancel":false,"canEditPreorder":false,"canOrder":false}}} 
+ </msg>
+<arg>app</arg>
+<arg>/api/customer/cancel</arg>
+<arg>json=${b}</arg>
+<arg>expected_status=any</arg>
+<doc>Sends a POST request on a previously created HTTP Session.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.778743" elapsed="0.002539"/>
+</kw>
+<var name="${b}">{'id': '1YPN-21KN', 'phone': '0151 0888437'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.778632" elapsed="0.002684"/>
+</iter>
+<iter>
+<kw name="POST On Session" owner="RequestsLibrary">
+<msg time="2026-12-09T20:12:39.783915" level="INFO">POST Request : url=http://localhost:3001/api/customer/cancel 
+ path_url=/api/customer/cancel 
+ headers={'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Length': '44', 'Content-Type': 'application/json'} 
+ body=b'{"id": "5ZBZ-37R2", "phone": "0151 9858961"}' 
+ </msg>
+<msg time="2026-12-09T20:12:39.783978" level="INFO">POST Response : url=http://localhost:3001/api/customer/cancel 
+ status=200, reason=OK 
+ headers={'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'", 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', 'Cross-Origin-Opener-Policy': 'same-origin', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': '363', 'Date': 'Wed, 09 Dec 2026 20:12:39 GMT', 'Connection': 'keep-alive', 'Keep-Alive': 'timeout=5'} 
+ body={"reservation":{"id":"5ZBZ-37R2","date":"2026-12-17","time":"19:00","guests":4,"table":{"id":"T4","seats":4,"area":"main"},"name":"Robot Parallel 13","phone":"0151 9858961","allergens":[],"notes":"","preorder":null,"status":"cancelled","createdAt":"2026-12-08T09:00:13.384Z","orders":[],"permissions":{"canCancel":false,"canEditPreorder":false,"canOrder":false}}} 
+ </msg>
+<arg>app</arg>
+<arg>/api/customer/cancel</arg>
+<arg>json=${b}</arg>
+<arg>expected_status=any</arg>
+<doc>Sends a POST request on a previously created HTTP Session.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.781472" elapsed="0.002561"/>
+</kw>
+<var name="${b}">{'id': '5ZBZ-37R2', 'phone': '0151 9858961'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.781397" elapsed="0.002671"/>
+</iter>
+<iter>
+<kw name="POST On Session" owner="RequestsLibrary">
+<msg time="2026-12-09T20:12:39.786687" level="INFO">POST Request : url=http://localhost:3001/api/customer/cancel 
+ path_url=/api/customer/cancel 
+ headers={'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Length': '44', 'Content-Type': 'application/json'} 
+ body=b'{"id": "4VQ7-39J4", "phone": "0151 7609018"}' 
+ </msg>
+<msg time="2026-12-09T20:12:39.786750" level="INFO">POST Response : url=http://localhost:3001/api/customer/cancel 
+ status=200, reason=OK 
+ headers={'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'", 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', 'Cross-Origin-Opener-Policy': 'same-origin', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': '363', 'Date': 'Wed, 09 Dec 2026 20:12:39 GMT', 'Connection': 'keep-alive', 'Keep-Alive': 'timeout=5'} 
+ body={"reservation":{"id":"4VQ7-39J4","date":"2026-12-17","time":"19:00","guests":4,"table":{"id":"T4","seats":4,"area":"main"},"name":"Robot Parallel 14","phone":"0151 7609018","allergens":[],"notes":"","preorder":null,"status":"cancelled","createdAt":"2026-12-08T09:00:13.397Z","orders":[],"permissions":{"canCancel":false,"canEditPreorder":false,"canOrder":false}}} 
+ </msg>
+<arg>app</arg>
+<arg>/api/customer/cancel</arg>
+<arg>json=${b}</arg>
+<arg>expected_status=any</arg>
+<doc>Sends a POST request on a previously created HTTP Session.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.784230" elapsed="0.002575"/>
+</kw>
+<var name="${b}">{'id': '4VQ7-39J4', 'phone': '0151 7609018'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.784153" elapsed="0.002687"/>
+</iter>
+<iter>
+<kw name="POST On Session" owner="RequestsLibrary">
+<msg time="2026-12-09T20:12:39.789294" level="INFO">POST Request : url=http://localhost:3001/api/customer/cancel 
+ path_url=/api/customer/cancel 
+ headers={'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Length': '44', 'Content-Type': 'application/json'} 
+ body=b'{"id": "YTVX-YYCF", "phone": "0151 8352581"}' 
+ </msg>
+<msg time="2026-12-09T20:12:39.789349" level="INFO">POST Response : url=http://localhost:3001/api/customer/cancel 
+ status=200, reason=OK 
+ headers={'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'", 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', 'Cross-Origin-Opener-Policy': 'same-origin', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': '363', 'Date': 'Wed, 09 Dec 2026 20:12:39 GMT', 'Connection': 'keep-alive', 'Keep-Alive': 'timeout=5'} 
+ body={"reservation":{"id":"YTVX-YYCF","date":"2026-12-17","time":"19:00","guests":4,"table":{"id":"T4","seats":4,"area":"main"},"name":"Robot Parallel 15","phone":"0151 8352581","allergens":[],"notes":"","preorder":null,"status":"cancelled","createdAt":"2026-12-08T09:00:13.378Z","orders":[],"permissions":{"canCancel":false,"canEditPreorder":false,"canOrder":false}}} 
+ </msg>
+<arg>app</arg>
+<arg>/api/customer/cancel</arg>
+<arg>json=${b}</arg>
+<arg>expected_status=any</arg>
+<doc>Sends a POST request on a previously created HTTP Session.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.787042" elapsed="0.002360"/>
+</kw>
+<var name="${b}">{'id': 'YTVX-YYCF', 'phone': '0151 8352581'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.786960" elapsed="0.002475"/>
+</iter>
+<iter>
+<kw name="POST On Session" owner="RequestsLibrary">
+<msg time="2026-12-09T20:12:39.791893" level="INFO">POST Request : url=http://localhost:3001/api/customer/cancel 
+ path_url=/api/customer/cancel 
+ headers={'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Length': '44', 'Content-Type': 'application/json'} 
+ body=b'{"id": "6R4M-VPGK", "phone": "0151 8051169"}' 
+ </msg>
+<msg time="2026-12-09T20:12:39.791946" level="INFO">POST Response : url=http://localhost:3001/api/customer/cancel 
+ status=200, reason=OK 
+ headers={'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'", 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', 'Cross-Origin-Opener-Policy': 'same-origin', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': '363', 'Date': 'Wed, 09 Dec 2026 20:12:39 GMT', 'Connection': 'keep-alive', 'Keep-Alive': 'timeout=5'} 
+ body={"reservation":{"id":"6R4M-VPGK","date":"2026-12-17","time":"19:00","guests":4,"table":{"id":"T4","seats":4,"area":"main"},"name":"Robot Parallel 16","phone":"0151 8051169","allergens":[],"notes":"","preorder":null,"status":"cancelled","createdAt":"2026-12-08T09:00:13.379Z","orders":[],"permissions":{"canCancel":false,"canEditPreorder":false,"canOrder":false}}} 
+ </msg>
+<arg>app</arg>
+<arg>/api/customer/cancel</arg>
+<arg>json=${b}</arg>
+<arg>expected_status=any</arg>
+<doc>Sends a POST request on a previously created HTTP Session.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.789599" elapsed="0.002394"/>
+</kw>
+<var name="${b}">{'id': '6R4M-VPGK', 'phone': '0151 8051169'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.789519" elapsed="0.002505"/>
+</iter>
+<iter>
+<kw name="POST On Session" owner="RequestsLibrary">
+<msg time="2026-12-09T20:12:39.794692" level="INFO">POST Request : url=http://localhost:3001/api/customer/cancel 
+ path_url=/api/customer/cancel 
+ headers={'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Length': '44', 'Content-Type': 'application/json'} 
+ body=b'{"id": "JF50-ZH1A", "phone": "0151 4381971"}' 
+ </msg>
+<msg time="2026-12-09T20:12:39.794747" level="INFO">POST Response : url=http://localhost:3001/api/customer/cancel 
+ status=200, reason=OK 
+ headers={'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'", 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', 'Cross-Origin-Opener-Policy': 'same-origin', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': '363', 'Date': 'Wed, 09 Dec 2026 20:12:39 GMT', 'Connection': 'keep-alive', 'Keep-Alive': 'timeout=5'} 
+ body={"reservation":{"id":"JF50-ZH1A","date":"2026-12-17","time":"19:00","guests":4,"table":{"id":"T4","seats":4,"area":"main"},"name":"Robot Parallel 17","phone":"0151 4381971","allergens":[],"notes":"","preorder":null,"status":"cancelled","createdAt":"2026-12-08T09:00:13.403Z","orders":[],"permissions":{"canCancel":false,"canEditPreorder":false,"canOrder":false}}} 
+ </msg>
+<arg>app</arg>
+<arg>/api/customer/cancel</arg>
+<arg>json=${b}</arg>
+<arg>expected_status=any</arg>
+<doc>Sends a POST request on a previously created HTTP Session.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.792169" elapsed="0.002637"/>
+</kw>
+<var name="${b}">{'id': 'JF50-ZH1A', 'phone': '0151 4381971'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.792099" elapsed="0.002739"/>
+</iter>
+<iter>
+<kw name="POST On Session" owner="RequestsLibrary">
+<msg time="2026-12-09T20:12:39.797374" level="INFO">POST Request : url=http://localhost:3001/api/customer/cancel 
+ path_url=/api/customer/cancel 
+ headers={'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Length': '44', 'Content-Type': 'application/json'} 
+ body=b'{"id": "YK22-NYY9", "phone": "0151 7791576"}' 
+ </msg>
+<msg time="2026-12-09T20:12:39.797435" level="INFO">POST Response : url=http://localhost:3001/api/customer/cancel 
+ status=200, reason=OK 
+ headers={'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'", 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', 'Cross-Origin-Opener-Policy': 'same-origin', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': '363', 'Date': 'Wed, 09 Dec 2026 20:12:39 GMT', 'Connection': 'keep-alive', 'Keep-Alive': 'timeout=5'} 
+ body={"reservation":{"id":"YK22-NYY9","date":"2026-12-17","time":"19:00","guests":4,"table":{"id":"T4","seats":4,"area":"main"},"name":"Robot Parallel 18","phone":"0151 7791576","allergens":[],"notes":"","preorder":null,"status":"cancelled","createdAt":"2026-12-08T09:00:13.406Z","orders":[],"permissions":{"canCancel":false,"canEditPreorder":false,"canOrder":false}}} 
+ </msg>
+<arg>app</arg>
+<arg>/api/customer/cancel</arg>
+<arg>json=${b}</arg>
+<arg>expected_status=any</arg>
+<doc>Sends a POST request on a previously created HTTP Session.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.794987" elapsed="0.002504"/>
+</kw>
+<var name="${b}">{'id': 'YK22-NYY9', 'phone': '0151 7791576'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.794915" elapsed="0.002610"/>
+</iter>
+<iter>
+<kw name="POST On Session" owner="RequestsLibrary">
+<msg time="2026-12-09T20:12:39.800160" level="INFO">POST Request : url=http://localhost:3001/api/customer/cancel 
+ path_url=/api/customer/cancel 
+ headers={'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Length': '44', 'Content-Type': 'application/json'} 
+ body=b'{"id": "7CB0-2A8C", "phone": "0151 7316230"}' 
+ </msg>
+<msg time="2026-12-09T20:12:39.800222" level="INFO">POST Response : url=http://localhost:3001/api/customer/cancel 
+ status=200, reason=OK 
+ headers={'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'", 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', 'Cross-Origin-Opener-Policy': 'same-origin', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': '363', 'Date': 'Wed, 09 Dec 2026 20:12:39 GMT', 'Connection': 'keep-alive', 'Keep-Alive': 'timeout=5'} 
+ body={"reservation":{"id":"7CB0-2A8C","date":"2026-12-17","time":"19:00","guests":4,"table":{"id":"T4","seats":4,"area":"main"},"name":"Robot Parallel 19","phone":"0151 7316230","allergens":[],"notes":"","preorder":null,"status":"cancelled","createdAt":"2026-12-08T09:00:13.382Z","orders":[],"permissions":{"canCancel":false,"canEditPreorder":false,"canOrder":false}}} 
+ </msg>
+<arg>app</arg>
+<arg>/api/customer/cancel</arg>
+<arg>json=${b}</arg>
+<arg>expected_status=any</arg>
+<doc>Sends a POST request on a previously created HTTP Session.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.797724" elapsed="0.002554"/>
+</kw>
+<var name="${b}">{'id': '7CB0-2A8C', 'phone': '0151 7316230'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.797613" elapsed="0.002703"/>
+</iter>
+<var>${b}</var>
+<value>@{BOOKINGS}</value>
+<status status="PASS" start="2026-12-09T20:12:39.744213" elapsed="0.056131"/>
+</for>
+<kw name="Create List" owner="BuiltIn">
+<msg time="2026-12-09T20:12:39.800804" level="INFO">${empty} = []</msg>
+<var>${empty}</var>
+<doc>Creates and returns a list containing the given items.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.800454" elapsed="0.000369"/>
+</kw>
+<kw name="Set Suite Variable" owner="BuiltIn">
+<msg time="2026-12-09T20:12:39.801205" level="INFO">@{BOOKINGS} = [ ]</msg>
+<arg>@{BOOKINGS}</arg>
+<arg>@{empty}</arg>
+<doc>Makes the variable available everywhere within the scope of the current suite.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.800938" elapsed="0.000297"/>
+</kw>
+<status status="PASS" start="2026-12-09T20:12:39.744066" elapsed="0.057222"/>
+</kw>
+<doc>Risk scenario from the finding. 20 requests for the same table and time
+are released together. Exactly one is saved, all others get TABLE_TAKEN.</doc>
+<tag>concurrency</tag>
+<tag>double-booking</tag>
+<status status="FAIL" start="2026-12-09T20:12:39.683409" elapsed="0.117913">Exactly one booking must be saved, but 20 of 20 were saved</status>
+</test>
+<test id="s1-t4" name="TC-DB-4 After the owner cancels, the table can be booked again" line="69">
+<kw name="Book And Expect Success">
+<kw name="Send Booking">
+<kw name="Generate Random String" owner="String">
+<msg time="2026-12-09T20:12:39.802514" level="INFO">${digits} = 3583818</msg>
+<var>${digits}</var>
+<arg>7</arg>
+<arg>[NUMBERS]</arg>
+<doc>Generates a string with a desired `length` from the given `chars`.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.802358" elapsed="0.000177"/>
+</kw>
+<kw name="Set Variable" owner="BuiltIn">
+<msg time="2026-12-09T20:12:39.802897" level="INFO">${phone} = 0151 3583818</msg>
+<var>${phone}</var>
+<arg>0151 ${digits}</arg>
+<doc>Returns the given values which can then be assigned to a variable.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.802619" elapsed="0.000295"/>
+</kw>
+<kw name="Create Dictionary" owner="BuiltIn">
+<msg time="2026-12-09T20:12:39.803284" level="INFO">${body} = {'date': '2026-12-17', 'time': '19:00', 'guests': 4, 'tableId': 'T4', 'name': 'Guest A', 'phone': '0151 3583818'}</msg>
+<var>${body}</var>
+<arg>date=${DATE}</arg>
+<arg>time=${time}</arg>
+<arg>guests=${4}</arg>
+<arg>tableId=${table}</arg>
+<arg>name=${name}</arg>
+<arg>phone=${phone}</arg>
+<doc>Creates and returns a dictionary based on the given `items`.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.803016" elapsed="0.000282"/>
+</kw>
+<kw name="POST On Session" owner="RequestsLibrary">
+<msg time="2026-12-09T20:12:39.805973" level="INFO">POST Request : url=http://localhost:3001/api/reservations 
+ path_url=/api/reservations 
+ headers={'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Length': '113', 'Content-Type': 'application/json'} 
+ body=b'{"date": "2026-12-17", "time": "19:00", "guests": 4, "tableId": "T4", "name": "Guest A", "phone": "0151 3583818"}' 
+ </msg>
+<msg time="2026-12-09T20:12:39.806031" level="INFO">POST Response : url=http://localhost:3001/api/reservations 
+ status=201, reason=Created 
+ headers={'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'", 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', 'Cross-Origin-Opener-Policy': 'same-origin', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': '348', 'Date': 'Wed, 09 Dec 2026 20:12:39 GMT', 'Connection': 'keep-alive', 'Keep-Alive': 'timeout=5'} 
+ body={"reservation":{"id":"H2ZA-BJKV","date":"2026-12-17","time":"19:00","guests":4,"table":{"id":"T4","seats":4,"area":"main"},"name":"Guest A","phone":"0151 3583818","allergens":[],"notes":"","preorder":null,"status":"booked","createdAt":"2026-12-08T09:00:13.477Z","orders":[],"permissions":{"canCancel":true,"canEditPreorder":true,"canOrder":false}}} 
+ </msg>
+<msg time="2026-12-09T20:12:39.806119" level="INFO">${resp} = &lt;Response [201]&gt;</msg>
+<var>${resp}</var>
+<arg>app</arg>
+<arg>/api/reservations</arg>
+<arg>json=${body}</arg>
+<arg>expected_status=any</arg>
+<doc>Sends a POST request on a previously created HTTP Session.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.803377" elapsed="0.002757"/>
+</kw>
+<if>
+<branch type="IF" condition="${resp.status_code} == 201">
+<kw name="Append To List" owner="Collections">
+<arg>${BOOKINGS}</arg>
+<arg>${{ {'id': $resp.json()['reservation']['id'], 'phone': $phone} }}</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.806445" elapsed="0.000349"/>
+</kw>
+<status status="PASS" start="2026-12-09T20:12:39.806219" elapsed="0.000608"/>
+</branch>
+<status status="PASS" start="2026-12-09T20:12:39.806195" elapsed="0.000653"/>
+</if>
+<return>
+<value>${resp}</value>
+<status status="PASS" start="2026-12-09T20:12:39.806881" elapsed="0.000040"/>
+</return>
+<msg time="2026-12-09T20:12:39.807007" level="INFO">${resp} = &lt;Response [201]&gt;</msg>
+<var>${resp}</var>
+<arg>${table}</arg>
+<arg>${time}</arg>
+<arg>${name}</arg>
+<status status="PASS" start="2026-12-09T20:12:39.802140" elapsed="0.004882"/>
+</kw>
+<kw name="Status Should Be" owner="RequestsLibrary">
+<arg>201</arg>
+<arg>${resp}</arg>
+<doc>Fails if response status code is different than the expected.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.807122" elapsed="0.000108"/>
+</kw>
+<kw name="Should Be Equal" owner="BuiltIn">
+<arg>${resp.json()}[reservation][table][id]</arg>
+<arg>${table}</arg>
+<doc>Fails if the given objects are unequal.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.807321" elapsed="0.000284"/>
+</kw>
+<kw name="Get From List" owner="Collections">
+<msg time="2026-12-09T20:12:39.807810" level="INFO">${last} = {'id': 'H2ZA-BJKV', 'phone': '0151 3583818'}</msg>
+<var>${last}</var>
+<arg>${BOOKINGS}</arg>
+<arg>-1</arg>
+<doc>Returns the value specified with an `index` from `list`.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.807710" elapsed="0.000114"/>
+</kw>
+<return>
+<value>${last}[id]</value>
+<value>${last}[phone]</value>
+<status status="PASS" start="2026-12-09T20:12:39.807887" elapsed="0.000025"/>
+</return>
+<msg time="2026-12-09T20:12:39.808003" level="INFO">${id} = H2ZA-BJKV</msg>
+<msg time="2026-12-09T20:12:39.808024" level="INFO">${phone} = 0151 3583818</msg>
+<var>${id}</var>
+<var>${phone}</var>
+<arg>${TABLE}</arg>
+<arg>${TIME}</arg>
+<arg>Guest A</arg>
+<status status="PASS" start="2026-12-09T20:12:39.801887" elapsed="0.006148"/>
+</kw>
+<kw name="POST On Session" owner="RequestsLibrary">
+<msg time="2026-12-09T20:12:39.810808" level="INFO">POST Request : url=http://localhost:3001/api/customer/cancel 
+ path_url=/api/customer/cancel 
+ headers={'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Length': '44', 'Content-Type': 'application/json'} 
+ body=b'{"id": "H2ZA-BJKV", "phone": "0151 3583818"}' 
+ </msg>
+<msg time="2026-12-09T20:12:39.810864" level="INFO">POST Response : url=http://localhost:3001/api/customer/cancel 
+ status=200, reason=OK 
+ headers={'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'", 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', 'Cross-Origin-Opener-Policy': 'same-origin', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': '353', 'Date': 'Wed, 09 Dec 2026 20:12:39 GMT', 'Connection': 'keep-alive', 'Keep-Alive': 'timeout=5'} 
+ body={"reservation":{"id":"H2ZA-BJKV","date":"2026-12-17","time":"19:00","guests":4,"table":{"id":"T4","seats":4,"area":"main"},"name":"Guest A","phone":"0151 3583818","allergens":[],"notes":"","preorder":null,"status":"cancelled","createdAt":"2026-12-08T09:00:13.477Z","orders":[],"permissions":{"canCancel":false,"canEditPreorder":false,"canOrder":false}}} 
+ </msg>
+<msg time="2026-12-09T20:12:39.810950" level="INFO">${resp} = &lt;Response [200]&gt;</msg>
+<var>${resp}</var>
+<arg>app</arg>
+<arg>/api/customer/cancel</arg>
+<arg>json=${{ {'id': $id, 'phone': $phone} }}</arg>
+<arg>expected_status=200</arg>
+<doc>Sends a POST request on a previously created HTTP Session.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.808105" elapsed="0.002863"/>
+</kw>
+<kw name="Table Should Be Offered">
+<kw name="Offered Tables">
+<kw name="GET On Session" owner="RequestsLibrary">
+<msg time="2026-12-09T20:12:39.815572" level="INFO">GET Request : url=http://localhost:3001/api/availability?date=2026-12-17&amp;time=19:00&amp;guests=4 
+ path_url=/api/availability?date=2026-12-17&amp;time=19:00&amp;guests=4 
+ headers={'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'} 
+ body=None 
+ </msg>
+<msg time="2026-12-09T20:12:39.815632" level="INFO">GET Response : url=http://localhost:3001/api/availability?date=2026-12-17&amp;time=19:00&amp;guests=4 
+ status=200, reason=OK 
+ headers={'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'", 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', 'Cross-Origin-Opener-Policy': 'same-origin', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': '221', 'Date': 'Wed, 09 Dec 2026 20:12:39 GMT', 'Connection': 'keep-alive', 'Keep-Alive': 'timeout=5'} 
+ body={"date":"2026-12-17","time":"19:00","guests":4,"tables":[{"id":"T3","seats":4,"area":"main"},{"id":"T4","seats":4,"area":"main"},{"id":"T5","seats":4,"area":"corner"},{"id":"T6","seats":6,"area":"main"}],"suggestions":[]} 
+ </msg>
+<msg time="2026-12-09T20:12:39.815748" level="INFO">${resp} = &lt;Response [200]&gt;</msg>
+<var>${resp}</var>
+<arg>app</arg>
+<arg>/api/availability</arg>
+<arg>params=date=${DATE}&amp;time=${time}&amp;guests=4</arg>
+<arg>expected_status=200</arg>
+<doc>Sends a GET request on a previously created HTTP Session.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.812067" elapsed="0.003696"/>
+</kw>
+<kw name="Evaluate" owner="BuiltIn">
+<msg time="2026-12-09T20:12:39.816288" level="INFO">${ids} = ['T3', 'T4', 'T5', 'T6']</msg>
+<var>${ids}</var>
+<arg>[t['id'] for t in $resp.json()['tables']]</arg>
+<doc>Evaluates the given expression in Python and returns the result.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.815895" elapsed="0.000408"/>
+</kw>
+<return>
+<value>${ids}</value>
+<status status="PASS" start="2026-12-09T20:12:39.816337" elapsed="0.000034"/>
+</return>
+<msg time="2026-12-09T20:12:39.816445" level="INFO">${ids} = ['T3', 'T4', 'T5', 'T6']</msg>
+<var>${ids}</var>
+<arg>${time}</arg>
+<status status="PASS" start="2026-12-09T20:12:39.811907" elapsed="0.004551"/>
+</kw>
+<kw name="List Should Contain Value" owner="Collections">
+<arg>${ids}</arg>
+<arg>${table}</arg>
+<arg>msg=${table} must be offered at ${time}</arg>
+<doc>Fails if the `value` is not found from `list`.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.816528" elapsed="0.000413"/>
+</kw>
+<arg>${TABLE}</arg>
+<arg>${TIME}</arg>
+<status status="PASS" start="2026-12-09T20:12:39.811120" elapsed="0.005873"/>
+</kw>
+<kw name="Book And Expect Success">
+<kw name="Send Booking">
+<kw name="Generate Random String" owner="String">
+<msg time="2026-12-09T20:12:39.817639" level="INFO">${digits} = 3355797</msg>
+<var>${digits}</var>
+<arg>7</arg>
+<arg>[NUMBERS]</arg>
+<doc>Generates a string with a desired `length` from the given `chars`.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.817533" elapsed="0.000121"/>
+</kw>
+<kw name="Set Variable" owner="BuiltIn">
+<msg time="2026-12-09T20:12:39.817969" level="INFO">${phone} = 0151 3355797</msg>
+<var>${phone}</var>
+<arg>0151 ${digits}</arg>
+<doc>Returns the given values which can then be assigned to a variable.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.817759" elapsed="0.000228"/>
+</kw>
+<kw name="Create Dictionary" owner="BuiltIn">
+<msg time="2026-12-09T20:12:39.818401" level="INFO">${body} = {'date': '2026-12-17', 'time': '19:00', 'guests': 4, 'tableId': 'T4', 'name': 'Guest B', 'phone': '0151 3355797'}</msg>
+<var>${body}</var>
+<arg>date=${DATE}</arg>
+<arg>time=${time}</arg>
+<arg>guests=${4}</arg>
+<arg>tableId=${table}</arg>
+<arg>name=${name}</arg>
+<arg>phone=${phone}</arg>
+<doc>Creates and returns a dictionary based on the given `items`.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.818097" elapsed="0.000321"/>
+</kw>
+<kw name="POST On Session" owner="RequestsLibrary">
+<msg time="2026-12-09T20:12:39.820984" level="INFO">POST Request : url=http://localhost:3001/api/reservations 
+ path_url=/api/reservations 
+ headers={'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Length': '113', 'Content-Type': 'application/json'} 
+ body=b'{"date": "2026-12-17", "time": "19:00", "guests": 4, "tableId": "T4", "name": "Guest B", "phone": "0151 3355797"}' 
+ </msg>
+<msg time="2026-12-09T20:12:39.821041" level="INFO">POST Response : url=http://localhost:3001/api/reservations 
+ status=201, reason=Created 
+ headers={'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'", 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', 'Cross-Origin-Opener-Policy': 'same-origin', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': '348', 'Date': 'Wed, 09 Dec 2026 20:12:39 GMT', 'Connection': 'keep-alive', 'Keep-Alive': 'timeout=5'} 
+ body={"reservation":{"id":"T66Z-QEXZ","date":"2026-12-17","time":"19:00","guests":4,"table":{"id":"T4","seats":4,"area":"main"},"name":"Guest B","phone":"0151 3355797","allergens":[],"notes":"","preorder":null,"status":"booked","createdAt":"2026-12-08T09:00:13.492Z","orders":[],"permissions":{"canCancel":true,"canEditPreorder":true,"canOrder":false}}} 
+ </msg>
+<msg time="2026-12-09T20:12:39.821163" level="INFO">${resp} = &lt;Response [201]&gt;</msg>
+<var>${resp}</var>
+<arg>app</arg>
+<arg>/api/reservations</arg>
+<arg>json=${body}</arg>
+<arg>expected_status=any</arg>
+<doc>Sends a POST request on a previously created HTTP Session.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.818493" elapsed="0.002689"/>
+</kw>
+<if>
+<branch type="IF" condition="${resp.status_code} == 201">
+<kw name="Append To List" owner="Collections">
+<arg>${BOOKINGS}</arg>
+<arg>${{ {'id': $resp.json()['reservation']['id'], 'phone': $phone} }}</arg>
+<doc>Adds `values` to the end of `list`.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.821483" elapsed="0.000308"/>
+</kw>
+<status status="PASS" start="2026-12-09T20:12:39.821275" elapsed="0.000547"/>
+</branch>
+<status status="PASS" start="2026-12-09T20:12:39.821253" elapsed="0.000588"/>
+</if>
+<return>
+<value>${resp}</value>
+<status status="PASS" start="2026-12-09T20:12:39.821867" elapsed="0.000031"/>
+</return>
+<msg time="2026-12-09T20:12:39.821974" level="INFO">${resp} = &lt;Response [201]&gt;</msg>
+<var>${resp}</var>
+<arg>${table}</arg>
+<arg>${time}</arg>
+<arg>${name}</arg>
+<status status="PASS" start="2026-12-09T20:12:39.817360" elapsed="0.004629"/>
+</kw>
+<kw name="Status Should Be" owner="RequestsLibrary">
+<arg>201</arg>
+<arg>${resp}</arg>
+<doc>Fails if response status code is different than the expected.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.822081" elapsed="0.000097"/>
+</kw>
+<kw name="Should Be Equal" owner="BuiltIn">
+<arg>${resp.json()}[reservation][table][id]</arg>
+<arg>${table}</arg>
+<doc>Fails if the given objects are unequal.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.822263" elapsed="0.000298"/>
+</kw>
+<kw name="Get From List" owner="Collections">
+<msg time="2026-12-09T20:12:39.822781" level="INFO">${last} = {'id': 'T66Z-QEXZ', 'phone': '0151 3355797'}</msg>
+<var>${last}</var>
+<arg>${BOOKINGS}</arg>
+<arg>-1</arg>
+<doc>Returns the value specified with an `index` from `list`.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.822643" elapsed="0.000153"/>
+</kw>
+<return>
+<value>${last}[id]</value>
+<value>${last}[phone]</value>
+<status status="PASS" start="2026-12-09T20:12:39.822823" elapsed="0.000025"/>
+</return>
+<arg>${TABLE}</arg>
+<arg>${TIME}</arg>
+<arg>Guest B</arg>
+<status status="PASS" start="2026-12-09T20:12:39.817114" elapsed="0.005792"/>
+</kw>
+<kw name="Cancel All Test Bookings" type="TEARDOWN">
+<for flavor="IN">
+<iter>
+<kw name="POST On Session" owner="RequestsLibrary">
+<msg time="2026-12-09T20:12:39.824551" level="INFO">POST Request : url=http://localhost:3001/api/customer/cancel 
+ path_url=/api/customer/cancel 
+ headers={'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Length': '44', 'Content-Type': 'application/json'} 
+ body=b'{"id": "H2ZA-BJKV", "phone": "0151 3583818"}' 
+ </msg>
+<msg time="2026-12-09T20:12:39.824617" level="INFO">POST Response : url=http://localhost:3001/api/customer/cancel 
+ status=409, reason=Conflict 
+ headers={'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'", 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', 'Cross-Origin-Opener-Policy': 'same-origin', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': '55', 'Date': 'Wed, 09 Dec 2026 20:12:39 GMT', 'Connection': 'keep-alive', 'Keep-Alive': 'timeout=5'} 
+ body={"error":{"code":"INVALID_STATE","status":"cancelled"}} 
+ </msg>
+<arg>app</arg>
+<arg>/api/customer/cancel</arg>
+<arg>json=${b}</arg>
+<arg>expected_status=any</arg>
+<doc>Sends a POST request on a previously created HTTP Session.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.823365" elapsed="0.001303"/>
+</kw>
+<var name="${b}">{'id': 'H2ZA-BJKV', 'phone': '0151 3583818'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.823292" elapsed="0.001485"/>
+</iter>
+<iter>
+<kw name="POST On Session" owner="RequestsLibrary">
+<msg time="2026-12-09T20:12:39.827172" level="INFO">POST Request : url=http://localhost:3001/api/customer/cancel 
+ path_url=/api/customer/cancel 
+ headers={'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Length': '44', 'Content-Type': 'application/json'} 
+ body=b'{"id": "T66Z-QEXZ", "phone": "0151 3355797"}' 
+ </msg>
+<msg time="2026-12-09T20:12:39.827232" level="INFO">POST Response : url=http://localhost:3001/api/customer/cancel 
+ status=200, reason=OK 
+ headers={'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'", 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', 'Cross-Origin-Opener-Policy': 'same-origin', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': '353', 'Date': 'Wed, 09 Dec 2026 20:12:39 GMT', 'Connection': 'keep-alive', 'Keep-Alive': 'timeout=5'} 
+ body={"reservation":{"id":"T66Z-QEXZ","date":"2026-12-17","time":"19:00","guests":4,"table":{"id":"T4","seats":4,"area":"main"},"name":"Guest B","phone":"0151 3355797","allergens":[],"notes":"","preorder":null,"status":"cancelled","createdAt":"2026-12-08T09:00:13.492Z","orders":[],"permissions":{"canCancel":false,"canEditPreorder":false,"canOrder":false}}} 
+ </msg>
+<arg>app</arg>
+<arg>/api/customer/cancel</arg>
+<arg>json=${b}</arg>
+<arg>expected_status=any</arg>
+<doc>Sends a POST request on a previously created HTTP Session.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.824945" elapsed="0.002342"/>
+</kw>
+<var name="${b}">{'id': 'T66Z-QEXZ', 'phone': '0151 3355797'}</var>
+<status status="PASS" start="2026-12-09T20:12:39.824867" elapsed="0.002453"/>
+</iter>
+<var>${b}</var>
+<value>@{BOOKINGS}</value>
+<status status="PASS" start="2026-12-09T20:12:39.823208" elapsed="0.004134"/>
+</for>
+<kw name="Create List" owner="BuiltIn">
+<msg time="2026-12-09T20:12:39.827625" level="INFO">${empty} = []</msg>
+<var>${empty}</var>
+<doc>Creates and returns a list containing the given items.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.827436" elapsed="0.000203"/>
+</kw>
+<kw name="Set Suite Variable" owner="BuiltIn">
+<msg time="2026-12-09T20:12:39.827979" level="INFO">@{BOOKINGS} = [ ]</msg>
+<arg>@{BOOKINGS}</arg>
+<arg>@{empty}</arg>
+<doc>Makes the variable available everywhere within the scope of the current suite.</doc>
+<status status="PASS" start="2026-12-09T20:12:39.827776" elapsed="0.000226"/>
+</kw>
+<status status="PASS" start="2026-12-09T20:12:39.823072" elapsed="0.004963"/>
+</kw>
+<doc>Regression check. The rule must not block the table for ever.</doc>
+<tag>double-booking</tag>
+<tag>regression</tag>
+<status status="PASS" start="2026-12-09T20:12:39.801509" elapsed="0.026551"/>
+</test>
+<doc>Test suite for the acceptance criterion "no double booking", test cases TC-DB-1 to TC-DB-4.
+Given a table is booked for a time, when another guest tries to book the same table
+for an overlapping time (also at the same moment), then exactly one reservation is
+saved and the other guest gets a clear "table taken" answer with the tables still free.
+
+Start the server first (own terminal window, own data folder):
+node server.js --data ./robot-data --now "2026-12-08T10:00"
+Then run:  robot --outputdir tests/robot/results tests/robot/double_booking.robot
+
+Every test cancels its own bookings, so the suite can be repeated on the same data.</doc>
+<status status="FAIL" start="2026-12-09T20:12:39.534076" elapsed="0.294317"/>
+</suite>
+<statistics>
+<total>
+<stat pass="1" fail="3" skip="0">All Tests</stat>
+</total>
+<tag>
+<stat pass="0" fail="1" skip="0">boundary</stat>
+<stat pass="0" fail="1" skip="0">concurrency</stat>
+<stat pass="1" fail="3" skip="0">double-booking</stat>
+<stat pass="0" fail="1" skip="0">normal</stat>
+<stat pass="1" fail="0" skip="0">regression</stat>
+</tag>
+<suite>
+<stat name="Double Booking BEFORE (reconstructed defect)" id="s1" pass="1" fail="3" skip="0">Double Booking BEFORE (reconstructed defect)</stat>
+</suite>
+</statistics>
+<errors>
+</errors>
+</robot>

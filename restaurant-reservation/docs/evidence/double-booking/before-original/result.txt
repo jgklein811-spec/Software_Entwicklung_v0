@@ -1,0 +1,4 @@
+Case 1 – same browser, T7 at 19:00, two bookings: 2 saved (Gast B (Prüfskript), Gast A (Prüfskript))
+Case 2 – two devices, T7 at 19:00: device 1 confirmed [Gast C (Gerät 1)], device 2 confirmed [Gast D (Gerät 2)]
+         each device keeps its own data (localStorage), so neither sees the other booking
+RESULT: FAIL – AC-1 violated, the table was booked twice

@@ -9,6 +9,9 @@ criterion, quality scenario, the other team's checks, plus booking ownership).
 
 ![Waiter view](docs/screenshots/07-waiter-dashboard-en.png)
 
+**Evidence for the course (acceptance criterion → issue → change → tool output):** [EVIDENCE.md](EVIDENCE.md)
+· Robot Framework suites in `tests/robot/` (`double_booking.robot`, `table_suitability.robot`, `table_size.robot`).
+
 ---
 
 ## 1. Start it (5 minutes)
