@@ -2,7 +2,8 @@
 // Same acceptance criterion AC-1 as tests/robot/double_booking.robot, but through the user interface,
 // because the old prototype has no server and no API.
 //
-// 1. Start the old prototype:  npm install --legacy-peer-deps  then  npx vite --port 5174
+// 1. Start the old prototype (in archive/v0-tisch-und-genuss/):
+//      npm install --legacy-peer-deps  then  npx vite --port 5174
 // 2. Run:                      node check-old-version.cjs [http://127.0.0.1:5174]
 //
 // Needs Playwright (npm install playwright, then npx playwright install chromium).

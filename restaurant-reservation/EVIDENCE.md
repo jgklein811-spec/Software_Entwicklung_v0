@@ -32,8 +32,9 @@ gebucht werden kann: Zwei Gäste konnten denselben Tisch zur selben Zeit reservi
 die Bestätigung „Reservierung gespeichert“. Festgehalten in Issue
 [#8](https://github.com/jgklein811-spec/Software_Entwicklung_v0/issues/8).
 
-Der erste Prototyp war eine React/Vite-App, die nur im Browser läuft. Er ist nicht in diesem Repository,
-denn wir haben die App danach neu aufgebaut. Der heutige Code beginnt mit dem Upload `2164b4a` (06.12.2026).
+Der erste Prototyp war eine React/Vite-App, die nur im Browser läuft. Wir haben die App danach neu
+aufgebaut. Der heutige Code beginnt mit dem Upload `2164b4a` (06.12.2026). Den ersten Prototyp haben wir
+zum Vergleich in [`archive/v0-tisch-und-genuss/`](../archive/v0-tisch-und-genuss/) abgelegt, mit Anleitung zum Starten.
 Im alten Prototyp gab es **zwei Ursachen**:
 
 1. **Keine Prüfung:** `createReservation()` in `src/context/RestaurantContext.tsx` legt die Reservierung
@@ -125,7 +126,7 @@ npm test
 ```
 
 Die Robot-Suite storniert ihre eigenen Buchungen und lässt sich deshalb beliebig oft wiederholen.
-Den alten Prototyp prüft ihr mit `check-old-version.cjs`. Die Anleitung steht oben in der Datei.
+Den alten Prototyp startet und prüft ihr wie in [`archive/v0-tisch-und-genuss/README.md`](../archive/v0-tisch-und-genuss/README.md) beschrieben.
 Zum Nachstellen des Robot-Vorher-Laufs: eine Kopie des Ordners anlegen, darin die Änderung aus
 `reconstructed-defect.diff` einbauen, die Kopie mit `--port 3001` starten und
 `robot --variable BASE_URL:http://localhost:3001 …` ausführen.

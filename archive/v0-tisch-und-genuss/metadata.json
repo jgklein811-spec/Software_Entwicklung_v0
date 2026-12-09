@@ -1,0 +1,6 @@
+{
+  "name": "Tisch & Genuss",
+  "description": "Modernes Restaurant-Buchungs-, Bestell- und Kassensystem mit interaktiver Tisch-Map, Preorder-Verwaltung, QR-Tischbestellung und Checkout.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
