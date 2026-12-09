@@ -163,6 +163,8 @@ the same Wi-Fi. A logged-in waiter phone that scans a guest's QR code goes strai
 
 Restart the server after changing `config/…`. If something is wrong, it tells you what and where.
 Run `npm test` after changes – the tests also check that both languages are complete.
+A new test file must also be added to the `test` script in `package.json` (`npm test` lists the files in `tests/`
+explicitly, so the experimental folder `demo-ordering-changes/` is not run).
 
 ---
 

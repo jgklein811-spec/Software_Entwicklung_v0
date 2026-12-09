@@ -531,7 +531,9 @@ export function createDomain({ config, menu, store, clock = () => new Date() }) 
       today: n.date,
       nowMinutes: n.minutes,
       nextOpenDate: nextOpenDate(n),
-      allergens: ALLERGENS
+      allergens: ALLERGENS,
+      // For the floor plan in the booking form: the room, not who sits where.
+      tables: config.tables.map((tb) => ({ ...publicTable(tb), minGuests: tb.minGuests }))
     };
   }
 
