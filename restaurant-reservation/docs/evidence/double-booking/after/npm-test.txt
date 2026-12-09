@@ -1,0 +1,26 @@
+ok 1 - No double booking
+ok 2 - Opening hours and time rules
+ok 3 - Input validation
+ok 4 - Double submit protection (idempotency key)
+ok 5 - Functional criterion: save, stop offering the table, unique ID
+ok 6 - Other team's functional check (T4, four guests, 19:00)
+ok 7 - Workflow 3a: no table free -> nearest free times
+ok 8 - Booking ownership: only ID + matching phone may cancel
+ok 9 - Guessing protection on the ownership check
+ok 10 - Translations
+ok 11 - Security
+ok 12 - Saving and recovery
+ok 13 - Data retention (privacy)
+ok 14 - Phone numbers
+ok 15 - Reservation IDs
+ok 16 - Text cleaning
+ok 17 - Dates and times
+ok 18 - QR code
+ok 19 - Configuration check
+ok 20 - Waiter login
+ok 21 - Check-in, ordering at the table and serving
+ok 22 - Preorder changes and cancellation deadlines
+# tests 70
+# suites 22
+# pass 70
+# fail 0

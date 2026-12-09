@@ -1,0 +1,12 @@
+--- a/restaurant-reservation/src/domain.js (current version)
++++ b/restaurant-reservation/src/domain.js (reconstructed defect, only in a copy)
+@@ -296,7 +296,8 @@
+       return fail(409, 'PHONE_LIMIT', { limit: config.maxActiveReservationsPerPhonePerDay });
+     }
+ 
+-    if (!isTableFree(value.tableId, value.date, value.startMin)) {
++    // RECONSTRUCTED DEFECT (evidence only): the server no longer checks whether the table is still free.
++    if (false && !isTableFree(value.tableId, value.date, value.startMin)) {
+       const tables = freeTables(value.date, value.startMin, value.guests).map(publicTable);
+       return fail(409, 'TABLE_TAKEN', {
+         tables,
