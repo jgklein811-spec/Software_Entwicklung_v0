@@ -31,7 +31,9 @@ describe('No double booking', () => {
       const a = await srv.get(`/api/availability?date=2026-12-13&time=${time}&guests=4`);
       assert.ok(!tableIds(a).includes('T3'), `T3 must be blocked at ${time}`);
     }
-    // 20:30 is exactly 90 min later and free again
+    // Boundary values: 17:30 is exactly 90 min before and 20:30 exactly 90 min after – both free
+    const at1730 = await srv.get('/api/availability?date=2026-12-13&time=17:30&guests=4');
+    assert.ok(tableIds(at1730).includes('T3'), 'T3 is free at 17:30 (exactly 90 min before)');
     const at2030 = await srv.get('/api/availability?date=2026-12-13&time=20:30&guests=4');
     assert.ok(tableIds(at2030).includes('T3'), 'T3 is free again at 20:30');
   });
