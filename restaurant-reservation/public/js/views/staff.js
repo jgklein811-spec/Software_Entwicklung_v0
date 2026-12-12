@@ -3,15 +3,15 @@
 import { h, clear, append } from '../dom.js';
 import { t, formatDate, formatTime, formatDateTime, formatMoney, guestsText } from '../i18n.js';
 import { get, post } from '../api.js';
-import { session, enc } from '../util.js';
+import { session, enc, guestLoginUrl } from '../util.js';
 import { addDays, isValidDateString } from '../shared/time.js';
 import { extractReservationId } from '../shared/rules.js';
 import {
   notice, errorText, field, loading, statusBadge, orderBadge, allergenList,
-  linesList, confirmDialog, detailsList, tableText
+  linesList, confirmDialog, detailsList, tableText, guestQrDialog
 } from '../components.js';
 import { renderManage } from './manage.js';
-import { floorPlan } from '../floorplan.js';
+import { floorPlan, guestPlan } from '../floorplan.js';
 
 const REFRESH_MS = 15000;
 let staffDate = null;
@@ -91,7 +91,109 @@ async function doAction(env, id, action, onDone) {
   }
   const r = await post(`/api/staff/reservations/${enc(id)}/${action}`);
   if (r.status === 401) return goToLogin();
+  if (r.ok && action === 'checkin') showGuestQr(env, r.data.reservation);
   onDone(r.ok ? null : errorText(r.error));
+}
+
+// After check-in (reservation or walk-in) the waiter shows this QR code at the table.
+// The guests scan it and are logged in to their own page – no ID or phone number needed.
+function showGuestQr(env, r) {
+  if (!r || !r.guestToken) return;
+  guestQrDialog({
+    title: t('guestQr.title', { table: r.table.id }),
+    url: guestLoginUrl(env.config, r.guestToken),
+    onRenew: async () => {
+      const res = await post(`/api/staff/reservations/${enc(r.id)}/guest-link`);
+      if (res.status === 401) { goToLogin(); return null; }
+      return res.ok && res.data.reservation.guestToken ? guestLoginUrl(env.config, res.data.reservation.guestToken) : null;
+    }
+  });
+}
+
+// ---------- walk-in: guests without a reservation ----------
+// The waiter enters the number of guests, picks a free table on the plan and seats them.
+function walkInSection(env, onSeated) {
+  const { config } = env;
+  let guests = 2;
+  let tableId = null;
+  let tables = null;
+  let freeIds = [];
+  let error = null;
+  let busy = false;
+
+  const guestsInput = h('select', {
+    id: 'w-guests',
+    onChange: (e) => { guests = Number(e.target.value); tableId = null; loadTables(); }
+  }, Array.from({ length: config.maxGuests }, (_, i) => h('option', { value: i + 1, selected: i + 1 === guests }, guestsText(i + 1))));
+  const nameInput = h('input', { type: 'text', id: 'w-name', maxlength: 80, autocomplete: 'off', placeholder: t('walkin.namePlaceholder') });
+  const planBox = h('div', { id: 'w-plan' });
+  const errorBox = h('div');
+  const seatBtn = h('button', { type: 'submit', class: 'btn btn-primary', id: 'w-seat' }, t('walkin.seat'));
+
+  function drawPlan() {
+    clear(planBox);
+    clear(errorBox);
+    if (error) errorBox.append(notice('error', error));
+    if (!tables) { planBox.append(loading()); return; }
+    if (!freeIds.length) planBox.append(notice('info', t('walkin.noTable')));
+    planBox.append(guestPlan({ tables, freeIds, guests, selectedId: tableId, selectedLabel: t('walkin.selected'), onSelect: (id) => { tableId = id; } }));
+    seatBtn.disabled = busy || !freeIds.length;
+  }
+
+  async function loadTables() {
+    if (!Number.isInteger(guests) || guests < 1 || guests > config.maxGuests) {
+      error = t('field.INVALID_GUESTS');
+      tables = tables || [];
+      freeIds = [];
+      return drawPlan();
+    }
+    const res = await get('/api/staff/walk-in-tables?guests=' + guests);
+    if (!env.alive()) return undefined;
+    if (res.status === 401) return goToLogin();
+    if (res.ok) {
+      tables = res.data.tables;
+      freeIds = res.data.freeIds;
+      error = null;
+      if (!freeIds.includes(tableId)) tableId = freeIds[0] || null;
+    } else {
+      error = errorText(res.error);
+    }
+    return drawPlan();
+  }
+
+  async function onSubmit(e) {
+    e.preventDefault();
+    if (busy) return undefined;
+    if (!tableId) { error = t('walkin.chooseTable'); return drawPlan(); }
+    busy = true;
+    seatBtn.disabled = true;
+    const res = await post('/api/staff/walk-ins', { guests, tableId, name: nameInput.value });
+    busy = false;
+    if (res.status === 401) return goToLogin();
+    if (res.ok) {
+      error = null;
+      nameInput.value = '';
+      details.open = false;
+      showGuestQr(env, res.data.reservation);
+      onSeated();
+    } else {
+      error = errorText(res.error);
+    }
+    return loadTables();
+  }
+
+  const details = h('details', { class: 'card walkin', id: 'walkin' },
+    h('summary', null, h('strong', null, t('walkin.title')), ' – ', t('walkin.summary')),
+    h('form', { novalidate: true, id: 'walkin-form', onSubmit },
+      h('div', { class: 'form-grid two' },
+        field({ id: 'w-guests', label: t('label.guests'), control: guestsInput }),
+        field({ id: 'w-name', label: t('walkin.name'), control: nameInput, hint: t('walkin.nameHint') })),
+      h('p', null, t('walkin.chooseTable')),
+      planBox,
+      errorBox,
+      seatBtn));
+  details.addEventListener('toggle', () => { if (details.open) loadTables(); });
+  return details;
 }
 
 function actionButtons(env, r, onDone) {
@@ -148,6 +250,8 @@ export function renderStaffDashboard(env) {
     h('button', { type: 'submit', class: 'btn btn-primary', id: 's-lookup-btn' }, t('staff.open'))),
     lookupError);
   lookupInput.setAttribute('aria-describedby', 's-lookup-hint s-lookup-error');
+
+  root.append(walkInSection(env, () => { if (staffDate !== config.today) setDate(config.today); else load(); }));
 
   const body = h('div');
   root.append(body);
@@ -244,6 +348,7 @@ export function renderStaffDashboard(env) {
             h('span', { class: 'res-table' }, r.table.id),
             h('span', null, guestsText(r.guests)),
             h('strong', null, r.name),
+            r.walkIn ? h('span', { class: 'badge badge-walkin' }, t('walkin.badge')) : null,
             statusBadge(r.status)),
           flags.length ? h('div', { class: 'res-flags' }, flags) : null,
           h('div', { class: 'res-actions' },
@@ -314,6 +419,9 @@ export function renderStaffDetail(env, rawId) {
           [t('label.notes'), r.notes]
         ]),
         h('div', { class: 'res-actions', id: 'detail-actions' },
+          r.status === 'checked_in' && r.guestToken
+            ? h('button', { type: 'button', class: 'btn btn-secondary btn-small', id: 'show-guest-qr', onClick: () => showGuestQr(env, r) }, t('guestQr.show'))
+            : null,
           actionButtons(env, r, (err) => { error = err; load(); })))]);
 
     if (r.preorder) {

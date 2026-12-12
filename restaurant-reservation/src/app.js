@@ -97,6 +97,17 @@ export async function createApp(options = {}) {
   // to find out which reservation IDs exist.
   function withOwner(ctx, action) {
     const { body, res, ip } = ctx;
+    // Logged in via the guest QR code from the waiter (only while checked in).
+    if (body.token !== undefined) {
+      const ipKey = 'ip:' + ip;
+      if (rateLimited(res, [[limits.ownerByIp, ipKey]])) return undefined;
+      const r = domain.findByGuestToken(body.token);
+      if (!r) {
+        limits.ownerByIp.hit(ipKey);
+        return sendError(res, 404, 'LINK_INVALID');
+      }
+      return action(r);
+    }
     const idKey = 'id:' + (normalizeReservationId(body.id) || 'invalid');
     const ipKey = 'ip:' + ip;
     if (rateLimited(res, [[limits.ownerById, idKey], [limits.ownerByIp, ipKey]])) return undefined;
@@ -238,6 +249,35 @@ export async function createApp(options = {}) {
       const r = domain.findById(params[0]);
       if (!r) return sendError(res, 404, 'NOT_FOUND');
       const result = domain.staffAction(r, params[1], session.username);
+      if (!result.ok) return errorFrom(res, result);
+      return saveThenSend(res, 200, { reservation: domain.staffView(r) });
+    }, { staff: true }),
+
+    // Walk-in: which tables can be given to a group right now?
+    route('GET', /^\/api\/staff\/walk-in-tables$/, ({ res, url }) => {
+      const guests = Number(url.searchParams.get('guests'));
+      if (!Number.isInteger(guests) || guests < 1 || guests > config.maxGuests) {
+        return sendError(res, 400, 'VALIDATION', { fields: { guests: 'INVALID_GUESTS' } });
+      }
+      return sendJson(res, 200, {
+        guests,
+        tables: config.tables.map((tb) => ({ id: tb.id, seats: tb.seats, area: tb.area, minGuests: tb.minGuests })),
+        freeIds: domain.walkInTables(guests)
+      });
+    }, { staff: true }),
+
+    // Walk-in: seat guests without a reservation; they are checked in at once.
+    route('POST', /^\/api\/staff\/walk-ins$/, ({ res, body, session }) => {
+      const result = domain.createWalkIn(body, session.username);
+      if (!result.ok) return errorFrom(res, result);
+      return saveThenSend(res, 201, { reservation: domain.staffView(result.reservation) });
+    }, { staff: true }),
+
+    // New guest QR code (the old one stops working).
+    route('POST', /^\/api\/staff\/reservations\/([^/]+)\/guest-link$/, ({ res, params, session }) => {
+      const r = domain.findById(params[0]);
+      if (!r) return sendError(res, 404, 'NOT_FOUND');
+      const result = domain.staffRenewGuestToken(r, session.username);
       if (!result.ok) return errorFrom(res, result);
       return saveThenSend(res, 200, { reservation: domain.staffView(r) });
     }, { staff: true }),

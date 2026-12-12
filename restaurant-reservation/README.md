@@ -66,6 +66,14 @@ node server.js --data ./demo-data --now "2026-12-12T18:00"
 5. **Ordering at the table**: A is checked in → *My reservation* shows the menu → *Send order* →
    the waiter sees it under *New orders from tables* → *Mark as served*.
 6. Switch **DE/EN** in the top right corner at any time.
+7. **Guest QR code**: after *Check in* the waiter sees a QR code. The guests scan it with their
+   phone and land on their own page, ready to order – no ID or phone number needed. The code
+   only works while the guests are checked in; *Guests have left* makes it invalid.
+   *Show guest QR code* on the reservation page shows it again, *New code* replaces it.
+8. **Walk-in** (guests without a reservation): waiter dashboard → *Walk-in* → number of guests →
+   choose a free table on the plan → *Seat guests and show QR code*. The table is blocked for the
+   reservation duration (tables with a reservation in that time are not offered), and the guests
+   order with the QR code like everyone else. Only possible during opening hours.
 
 With `--lan` the terminal prints an address like `http://192.168.1.20:3000`. Open it on phones in
 the same Wi-Fi. A logged-in waiter phone that scans a guest's QR code goes straight to the check-in page.

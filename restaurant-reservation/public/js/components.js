@@ -3,7 +3,7 @@
 import { h, append, clear, svg } from './dom.js';
 import { t, formatDate, formatMoney, localized, guestsText } from './i18n.js';
 import { LIMITS } from './shared/rules.js';
-import { qrPathData } from './qr.js';
+import { qrPathData, encodeQr } from './qr.js';
 
 export function notice(type, text, ...extra) {
   // role="alert" makes screen readers announce errors immediately.
@@ -197,6 +197,46 @@ export function confirmDialog({ title, text, confirmLabel, danger = false }) {
     dialog.showModal();
     dialog.querySelector('#dlg-no').focus();
   });
+}
+
+// Dialog for the waiter: QR code the guests scan to open their own page and order.
+// onRenew (optional) asks the server for a new code; it returns the new link or null.
+export function guestQrDialog({ title, url, onRenew }) {
+  const dialog = h('dialog', { 'aria-labelledby': 'gq-title', class: 'guest-qr-dialog', id: 'guest-qr-dialog' });
+  const box = h('div', { class: 'guest-qr' });
+  const link = h('p', { class: 'guest-qr-link muted' });
+  const show = (u) => {
+    clear(box);
+    box.append(qrSvg(encodeQr(u), t('guestQr.alt')));
+    link.textContent = u;
+    link.dataset.url = u;
+  };
+  const close = () => { dialog.close(); dialog.remove(); };
+  append(dialog, [
+    h('h2', { id: 'gq-title' }, title),
+    h('p', null, t('guestQr.intro')),
+    box,
+    link,
+    h('p', { class: 'muted' }, t('guestQr.note')),
+    h('div', { class: 'actions' },
+      onRenew ? h('button', {
+        type: 'button', class: 'btn btn-secondary', id: 'gq-renew',
+        onClick: async (e) => {
+          const btn = e.currentTarget;
+          btn.disabled = true;
+          const u = await onRenew();
+          btn.disabled = false;
+          if (u) show(u);
+        }
+      }, t('guestQr.renew')) : null,
+      h('button', { type: 'button', class: 'btn btn-primary', id: 'gq-close', onClick: close }, t('manage.close')))
+  ]);
+  show(url);
+  dialog.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+  document.body.append(dialog);
+  if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open', '');
+  dialog.querySelector('#gq-close').focus();
+  return dialog;
 }
 
 export function qrSvg(qr, label, border = 4) {

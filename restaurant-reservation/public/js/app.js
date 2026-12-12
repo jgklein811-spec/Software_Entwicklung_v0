@@ -8,7 +8,7 @@ import { notice } from './components.js';
 import { renderHome } from './views/home.js';
 import { renderBook } from './views/book.js';
 import { renderConfirmation } from './views/confirmation.js';
-import { renderManage } from './views/manage.js';
+import { renderManage, renderJoin } from './views/manage.js';
 import { renderStaffLogin, renderStaffDashboard, renderStaffDetail, renderQrEntry } from './views/staff.js';
 import { renderPrivacy } from './views/privacy.js';
 
@@ -17,6 +17,7 @@ const routes = [
   { pattern: /^#\/book$/, view: renderBook, title: 'book.title' },
   { pattern: /^#\/confirmation$/, view: renderConfirmation, title: 'confirm.title' },
   { pattern: /^#\/manage$/, view: renderManage, title: 'manage.title' },
+  { pattern: /^#\/join\/([^/?#]+)$/, view: renderJoin, title: 'manage.title' },
   { pattern: /^#\/r\/([^/?#]+)$/, view: renderQrEntry, title: 'manage.title' },
   { pattern: /^#\/staff$/, view: renderStaffDashboard, title: 'staff.dashboardTitle' },
   { pattern: /^#\/staff\/login$/, view: renderStaffLogin, title: 'staff.loginTitle' },

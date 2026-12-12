@@ -13,7 +13,7 @@ import {
   linesList, menuPicker, cartItems, confirmDialog, qrSvg, loading
 } from '../components.js';
 
-let auth = null;          // { id, phone } of the reservation opened in this browser tab
+let auth = null;          // { id, phone } – or { token } from the waiter's guest QR code
 let current = null;       // latest reservation data from the server
 let orderCart = {};       // dishes chosen for the next order at the table
 let orderKey = null;      // idempotency key for that order
@@ -63,9 +63,9 @@ export function renderManage(env, prefillId = '') {
       // Do not rebuild the page while the guest is choosing dishes.
       const composing = editPreorder !== null || cartItems(orderCart).length > 0;
       if (!silent || (changed && !composing)) draw();
-    } else if (r.error.code === 'NO_MATCH') {
+    } else if (r.error.code === 'NO_MATCH' || r.error.code === 'LINK_INVALID') {
       forget();
-      setMessage('error', t('error.NO_MATCH'));
+      setMessage('error', t('error.' + r.error.code));
       draw();
     } else if (!silent) {
       setMessage('error', errorText(r.error));
@@ -305,4 +305,17 @@ export function renderManage(env, prefillId = '') {
     if (auth && document.visibilityState === 'visible') refresh(true);
   }, 15000);
   return () => clearInterval(timer);
+}
+
+// ---------- guest QR code from the waiter: #/join/<token> ----------
+// Logs the guests in to their visit (only while checked in) and shows the order page.
+// The secret is taken out of the address bar so it does not stay in the browser history.
+export function renderJoin(env, rawToken) {
+  let token = '';
+  try { token = decodeURIComponent(rawToken || ''); } catch { token = ''; }
+  forget();
+  auth = { token };
+  session.set('manage', JSON.stringify(auth));
+  if (window.history && window.history.replaceState) window.history.replaceState(null, '', '#/manage');
+  return renderManage(env);
 }

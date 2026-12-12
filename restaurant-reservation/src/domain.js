@@ -59,9 +59,13 @@ export function createDomain({ config, menu, store, clock = () => new Date() }) 
     if (!ordersByReservation.has(o.reservationId)) ordersByReservation.set(o.reservationId, []);
     ordersByReservation.get(o.reservationId).push(o);
   }
+  // Guest links: a random secret per visit, shown as a QR code by the waiter.
+  // Whoever scans it can see this visit and order from the table without logging in.
+  const byGuestToken = new Map();
   function rebuildIndexes() {
-    byId.clear(); byDate.clear(); ordersByReservation.clear(); ordersById.clear();
+    byId.clear(); byDate.clear(); ordersByReservation.clear(); ordersById.clear(); byGuestToken.clear();
     data.reservations.forEach(indexReservation);
+    data.reservations.forEach((r) => { if (r.guestToken) byGuestToken.set(r.guestToken, r.id); });
     data.orders.forEach(indexOrder);
   }
   rebuildIndexes();
@@ -438,8 +442,100 @@ export function createDomain({ config, menu, store, clock = () => new Date() }) 
       return fail(409, code, { status: r.status });
     }
     r.status = ACTION_TO_STATUS[action];
+    if (r.status === 'checked_in') issueGuestToken(r);
+    else revokeGuestToken(r);
     record(r, action, 'staff:' + username);
     return { ok: true, status: 200, reservation: r };
+  }
+
+  // ---------- Guest link (QR code shown by the waiter) ----------
+
+  function issueGuestToken(r) {
+    revokeGuestToken(r);
+    r.guestToken = crypto.randomBytes(18).toString('base64url'); // 144 random bits, cannot be guessed
+    byGuestToken.set(r.guestToken, r.id);
+    return r.guestToken;
+  }
+
+  function revokeGuestToken(r) {
+    if (r.guestToken) byGuestToken.delete(r.guestToken);
+    delete r.guestToken;
+  }
+
+  // Only valid while the guests are checked in. After "guests have left" the link stops working.
+  function findByGuestToken(token) {
+    if (typeof token !== 'string' || !/^[A-Za-z0-9_-]{20,60}$/.test(token)) return null;
+    const r = byId.get(byGuestToken.get(token));
+    return r && r.status === 'checked_in' && r.guestToken === token ? r : null;
+  }
+
+  function staffRenewGuestToken(r, username) {
+    if (r.status !== 'checked_in') return fail(409, 'INVALID_STATE', { status: r.status });
+    issueGuestToken(r);
+    record(r, 'guest_link_renewed', 'staff:' + username);
+    return { ok: true, status: 200, reservation: r };
+  }
+
+  // ---------- Walk-in guests (no reservation) ----------
+
+  // Is the restaurant open right now (inside one of today's opening windows)?
+  function isOpenNow(n) {
+    if (config.closedDates.includes(n.date)) return false;
+    return (config.openingHours[weekdayKey(n.date)] || [])
+      .some(([open, close]) => n.minutes >= toMinutes(open) && n.minutes < toMinutes(close));
+  }
+
+  // Tables that fit the group and are free from now on for a whole reservation duration.
+  // A table with a reservation in the next 90 minutes is not free for a walk-in.
+  function walkInTables(guests, n = now()) {
+    return config.tables
+      .filter((t) => isSuitable(t, guests) && isTableFree(t.id, n.date, n.minutes))
+      .map((t) => t.id);
+  }
+
+  function createWalkIn(body, username) {
+    const b = body && typeof body === 'object' ? body : {};
+    const fields = {};
+    const guests = b.guests;
+    if (!Number.isInteger(guests) || guests < 1 || guests > config.maxGuests) fields.guests = 'INVALID_GUESTS';
+    const table = typeof b.tableId === 'string' ? tablesById.get(b.tableId) : undefined;
+    if (!table) fields.tableId = 'INVALID_TABLE';
+    else if (!fields.guests && !isSuitable(table, guests)) fields.tableId = 'TABLE_NOT_SUITABLE';
+    let name = cleanText(typeof b.name === 'string' ? b.name : '');
+    if (name.length > LIMITS.nameMax) fields.name = 'NAME_LENGTH';
+    if (Object.keys(fields).length) return fail(400, 'VALIDATION', { fields });
+    if (!name) name = 'Walk-in';
+
+    const n = now();
+    if (!isOpenNow(n)) return fail(409, 'CLOSED_NOW');
+    if (!isTableFree(table.id, n.date, n.minutes)) {
+      return fail(409, 'TABLE_TAKEN', { freeIds: walkInTables(guests, n) });
+    }
+    const ts = clock().toISOString();
+    const r = {
+      id: generateReservationId(),
+      date: n.date,
+      time: fromMinutes(n.minutes),
+      guests,
+      tableId: table.id,
+      name,
+      phone: '',
+      phoneNormalized: null,
+      allergens: [],
+      allergenConsent: false,
+      notes: '',
+      preorder: null,
+      status: 'checked_in',
+      walkIn: true,
+      lang: 'en',
+      createdAt: ts,
+      updatedAt: ts,
+      history: [{ at: ts, action: 'walk_in', by: 'staff:' + username }]
+    };
+    data.reservations.push(r);
+    indexReservation(r);
+    issueGuestToken(r);
+    return { ok: true, status: 201, reservation: r };
   }
 
   function staffMarkServed(orderId, username) {
@@ -481,7 +577,10 @@ export function createDomain({ config, menu, store, clock = () => new Date() }) 
   }
 
   function staffView(r, n = now()) {
-    return { ...customerView(r, n), history: r.history, allowedActions: staffActions(r, n), anonymized: !!r.anonymized };
+    return {
+      ...customerView(r, n), history: r.history, allowedActions: staffActions(r, n), anonymized: !!r.anonymized,
+      walkIn: !!r.walkIn, guestToken: r.status === 'checked_in' ? r.guestToken || null : null
+    };
   }
 
   function staffDay(date) {
@@ -565,6 +664,7 @@ export function createDomain({ config, menu, store, clock = () => new Date() }) 
         r.allergenConsent = false;
         r.notes = '';
         r.anonymized = true;
+        revokeGuestToken(r);
         anonymized++;
       }
       kept.push(r);
@@ -610,6 +710,10 @@ export function createDomain({ config, menu, store, clock = () => new Date() }) 
     suggestions,
     createReservation,
     findOwned,
+    findByGuestToken,
+    staffRenewGuestToken,
+    walkInTables,
+    createWalkIn,
     findById: (id) => byId.get(normalizeReservationId(id) || '') || null,
     customerView,
     staffView,
