@@ -107,7 +107,7 @@ export function floorPlan(tables, reservations, currency) {
 // Guest booking (step 2): the same room, free tables can be chosen.
 // Tables that are booked or do not fit the party are shown, but cannot be chosen.
 // No names or other guests' details are shown here.
-export function guestPlan({ tables, freeIds, guests, selectedId, onSelect }) {
+export function guestPlan({ tables, freeIds, guests, selectedId, onSelect, selectedLabel }) {
   const free = new Set(freeIds);
   const room = planRoom(tables, (tb) => {
     const shape = shapeFor(tb.seats);
@@ -127,7 +127,7 @@ export function guestPlan({ tables, freeIds, guests, selectedId, onSelect }) {
     });
     const info = state === 'available'
       ? [h('span', { class: 'tbl-state tbl-when-unchecked' }, t('plan.guest.available')),
-        h('span', { class: 'tbl-state tbl-when-checked' }, '✓ ' + t('plan.guest.selected'))]
+        h('span', { class: 'tbl-state tbl-when-checked' }, '✓ ' + (selectedLabel || t('plan.guest.selected')))]
       : [h('span', { class: 'tbl-state' }, reason)];
     return h('label', { class: `tbl tbl--guest tbl--${state} tbl--${shape}`, for: id },
       input, tableFigure(tb), h('span', { class: 'tbl-info' }, info));

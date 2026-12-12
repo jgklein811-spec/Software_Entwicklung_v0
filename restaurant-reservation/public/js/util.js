@@ -41,6 +41,12 @@ export function reservationUrl(config, id) {
   return `${base}/#/r/${encodeURIComponent(id)}`;
 }
 
+// Link inside the guest QR code: opens the guest's own page without ID and phone number.
+export function guestLoginUrl(config, token) {
+  const base = (config.publicBaseUrl || window.location.origin).replace(/\/+$/, '');
+  return `${base}/#/join/${encodeURIComponent(token)}`;
+}
+
 export function enc(value) {
   return encodeURIComponent(value);
 }
