@@ -9,8 +9,11 @@ criterion, quality scenario, the other team's checks, plus booking ownership).
 
 ![Waiter view](docs/screenshots/07-waiter-dashboard-en.png)
 
+**Live version:** https://softwareentwicklungv0-production.up.railway.app (see [Online version](#online-version-railway))
+
 **Evidence for the course (acceptance criterion → issue → change → tool output):** [EVIDENCE.md](EVIDENCE.md)
-· Robot Framework suites in `tests/robot/` (`double_booking.robot`, `table_suitability.robot`, `table_size.robot`).
+· Robot Framework suites in `tests/robot/` (`double_booking.robot`, `table_suitability.robot`, `table_size.robot`)
+· Test report: [TEST-REPORT.md](TEST-REPORT.md)
 
 ---
 
@@ -18,11 +21,16 @@ criterion, quality scenario, the other team's checks, plus booking ownership).
 
 1. Install **Node.js** (version 18 or newer, the "LTS" version) from https://nodejs.org.
    Check in a terminal: `node --version`
-2. Unzip this folder, open a terminal **in this folder** and run:
+2. Get the code and start it (or on GitHub: *Code → Download ZIP*, unzip, open a terminal in the
+   folder `restaurant-reservation`):
 
    ```
+   git clone https://github.com/jgklein811-spec/Software_Entwicklung_v0.git
+   cd Software_Entwicklung_v0/restaurant-reservation
    node server.js
    ```
+
+   Windows PowerShell: type the commands one after another (`&&` does not work there).
 
 3. Open **http://localhost:3000** in your browser.
 4. The terminal shows the **waiter password** (created on the very first start – write it down).
@@ -42,6 +50,21 @@ Stop the server with `Ctrl+C`. The data is kept in the `data` folder.
 | Run all automated tests | `npm test` |
 | Load test with 50 simultaneous guests | `npm run loadtest` |
 | All options | `node server.js --help` |
+
+### Online version (Railway)
+
+The app runs on [Railway](https://railway.app) at https://softwareentwicklungv0-production.up.railway.app,
+built directly from this repository (folder `restaurant-reservation`). Settings:
+
+| Setting | Value | Why |
+|---|---|---|
+| Start command | `node server.js --trust-proxy` | Railway puts HTTPS in front of the app |
+| `HOST` | `0` | listen on all network interfaces (default is only this computer) |
+| `STAFF_PASSWORD` | the waiter password (secret, not in the repository) | |
+| `DATA_DIR` | `/data`, a Railway **volume** | the reservations survive a restart or new deployment |
+| Instances | exactly 1 | the double-booking protection works inside one process (see [EVIDENCE.md](EVIDENCE.md)) |
+
+Railway sets `PORT` itself.
 
 ---
 
@@ -81,7 +104,57 @@ the same Wi-Fi. A logged-in waiter phone that scans a guest's QR code goes strai
 
 ---
 
-## 3. How the brief is covered
+## 3. Check the results yourself
+
+Everything below runs on your own computer and does not touch the `data` folder. Expected results are
+from our last run (see [TEST-REPORT.md](TEST-REPORT.md)).
+
+**a) Automated tests** – in this folder:
+
+```
+npm test
+```
+
+Expected: `# tests 85`, `# pass 85`, `# fail 0`. The tests start their own server with an empty data
+folder and a fixed clock, so the result does not depend on the date.
+
+**b) Robot Framework** (acceptance criteria *no double booking*, *table suitability*, *table size*).
+Needs Python 3. Once:
+
+```
+pip install robotframework robotframework-requests
+```
+
+Terminal 1 – start a server with its own data folder and a fixed date:
+
+```
+node server.js --data ./robot-data --now "2026-12-08T10:00"
+```
+
+Terminal 2 – in this folder:
+
+```
+robot --outputdir tests/robot/results tests/robot/
+```
+
+Expected: `30 tests, 30 passed, 0 failed` (double booking 4, table suitability 6, table size 20).
+The report is `tests/robot/results/report.html`. The suites cancel their own bookings, so they can be
+repeated on the same server. Stop the server with `Ctrl+C` and delete `robot-data` afterwards.
+
+**c) Quality scenario** (50 guests booking at the same time, reservation ID within 3 s):
+
+```
+npm run loadtest
+```
+
+Expected: `RESULT: PASS`, `Double-booked tables: 0`. It starts its own temporary server.
+
+**d) In the browser:** follow the demo in section 2. The timing of the quality scenario in the browser
+(3 s from *Reserve* to the reservation ID) is described in [TEST-REPORT.md](TEST-REPORT.md).
+
+---
+
+## 4. How the brief is covered
 
 | Brief | Where in the code | Automated test |
 |---|---|---|
@@ -101,6 +174,7 @@ the same Wi-Fi. A logged-in waiter phone that scans a guest's QR code goes strai
 | Quality scenario (50 users, ID within 3 s, DE/EN, download button) | one server process, saving in batches | `scripts/loadtest.js` + browser timing in [TEST-REPORT.md](TEST-REPORT.md) |
 | Booking ownership (only the owner can cancel) | `findOwned()` in `src/domain.js`, `withOwner()` in `src/app.js` | `brief.test.js` (ownership) |
 | Order food from the table | `views/manage.js`, `POST /api/customer/orders` | `waiter-and-ordering.test.js` |
+| Guest QR code after check-in, walk-in guests (added) | `views/staff.js` (walk-in, QR dialog), `createWalkIn()` in `src/domain.js` | `walk-in-and-guest-qr.test.js` |
 
 **Additional workflow steps** (added to Workflow v1):
 8 the guest opens *My reservation* with ID + phone → views, changes the preorder (until 60 min before) or cancels (until the start time) ·
@@ -109,7 +183,7 @@ the same Wi-Fi. A logged-in waiter phone that scans a guest's QR code goes strai
 
 ---
 
-## 4. Problems we thought about – and what the app does
+## 5. Problems we thought about – and what the app does
 
 **Bookings**
 - *Two guests press "Reserve" for the same table at the same moment:* the server checks and saves in one
@@ -163,7 +237,7 @@ the same Wi-Fi. A logged-in waiter phone that scans a guest's QR code goes strai
 
 ---
 
-## 5. Change things (no programming needed for most)
+## 6. Change things (no programming needed for most)
 
 | Change | File |
 |---|---|
@@ -175,11 +249,11 @@ the same Wi-Fi. A logged-in waiter phone that scans a guest's QR code goes strai
 Restart the server after changing `config/…`. If something is wrong, it tells you what and where.
 Run `npm test` after changes – the tests also check that both languages are complete.
 A new test file must also be added to the `test` script in `package.json` (`npm test` lists the files in `tests/`
-explicitly, so the experimental folder `demo-ordering-changes/` is not run).
+explicitly).
 
 ---
 
-## 6. How the code is organised
+## 7. How the code is organised
 
 ```
 server.js              start script (options, startup message)
@@ -198,11 +272,13 @@ public/                everything the browser loads
   js/app.js            starts the app, header/footer, chooses the page from the address (#/book …)
   js/views/            one file per page: home, book, confirmation, manage, staff, privacy
   js/components.js     reusable parts: menu with +/−, messages, dialogs, form fields, QR picture
+  js/floorplan.js      floor plan of the dining room (waiter overview, guests and walk-ins pick a table)
   js/i18n.js           all texts in English and German
   js/api.js            talks to the server
   js/qr.js             QR code generator (so no external library is needed)
   js/shared/           rules used by browser AND server (phone numbers, IDs, dates)
 tests/                 automated tests (npm test)
+tests/robot/           Robot Framework suites for the acceptance criteria
 scripts/loadtest.js    load test for the quality scenario
 docs/screenshots/      pictures of the app
 ```
@@ -221,20 +297,22 @@ docs/screenshots/      pictures of the app
 | GET | `/api/day?date=` | everyone | bookable times of a day |
 | GET | `/api/availability?date=&time=&guests=` | everyone | free tables (+ suggestions) |
 | POST | `/api/reservations` | guest | book |
-| POST | `/api/customer/lookup` · `cancel` · `preorder` · `orders` | owner (ID + phone) | view, cancel, change preorder, order at the table |
+| POST | `/api/customer/lookup` · `cancel` · `preorder` · `orders` | owner (ID + phone, or the guest QR code) | view, cancel, change preorder, order at the table |
 | POST | `/api/staff/login` · `logout` | waiter | session |
 | GET | `/api/staff/reservations?date=` · `/api/staff/reservations/:id` | waiter | day list, one reservation |
 | POST | `/api/staff/reservations/:id/checkin` · `complete` · `noshow` · `cancel` | waiter | status changes |
 | GET / POST | `/api/staff/orders` · `/api/staff/orders/:id/served` | waiter | table orders |
+| POST | `/api/staff/reservations/:id/guest-link` | waiter | new guest QR code (the old one stops working) |
+| GET / POST | `/api/staff/walk-in-tables?guests=` · `/api/staff/walk-ins` | waiter | free tables for walk-ins, seat walk-in guests |
 
 ---
 
-## 7. Known limits (honest list)
+## 8. Known limits (honest list)
 
 - **Browsers:** automatically tested in Chrome only. Firefox, Safari and Edge still need the manual check
   from the brief (the app uses only standard features that all current browsers support).
 - **HTTPS:** not built in. In the local network, data travels unencrypted. For real use, put it behind a
-  reverse proxy with HTTPS (e.g. Caddy) and start with `--trust-proxy`.
+  reverse proxy with HTTPS (e.g. Caddy) and start with `--trust-proxy` – the online version on Railway does this.
 - **No SMS/e-mail verification:** someone could book with a wrong phone number. The limit of 2 per number
   and day reduces abuse. Confirmations are not sent by SMS or e-mail.
 - **One shared waiter account**, no separate kitchen/manager roles, menu changes only in the JSON file.
@@ -247,7 +325,7 @@ docs/screenshots/      pictures of the app
 
 ---
 
-## 8. Troubleshooting
+## 9. Troubleshooting
 
 | Problem | Solution |
 |---|---|
