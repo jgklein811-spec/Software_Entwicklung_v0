@@ -141,9 +141,9 @@ Zum Nachstellen des Robot-Vorher-Laufs: eine Kopie des Ordners anlegen, darin di
 - Der Lasttest (`npm run loadtest`, siehe `TEST-REPORT.md`) fand nach 651 Buchungen 0 doppelt vergebene Tische.
 
 **Noch offen bzw. nicht belegt:**
-- **Mehrere Server-Instanzen:** Der Schutz wirkt nur innerhalb eines Prozesses. Auf **Netlify** hat jede
-  Instanz ihren eigenen Speicher in `/tmp`, der beim Stoppen gelöscht wird. Starten zwei Instanzen
-  gleichzeitig, kennt keine die Buchungen der anderen, und eine Doppelbuchung wäre möglich.
+- **Mehrere Server-Instanzen:** Der Schutz wirkt nur innerhalb eines Prozesses. Die Online-Version auf
+  **Railway** läuft deshalb als genau eine Instanz mit einem Volume für die Daten. Würden zwei Instanzen
+  gleichzeitig laufen, würde keine die Buchungen der anderen kennen, und eine Doppelbuchung wäre möglich.
   Für echten Betrieb braucht es eine gemeinsame Datenbank mit einer Eindeutigkeitsregel.
   Lokal verhindert eine Sperrdatei, dass zwei Prozesse denselben Datenordner nutzen.
 - Getestet wird über die Programmierschnittstelle (API). Dass die Buchungsseite die Meldung richtig

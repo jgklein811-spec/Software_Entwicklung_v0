@@ -1,2 +1,5 @@
-# Local Netlify folder
-.netlify
+# Data written by the app (reservations with guest names and phone numbers) – never commit it
+restaurant-reservation/data/
+restaurant-reservation/demo-data/
+restaurant-reservation/robot-data/
+__pycache__/
