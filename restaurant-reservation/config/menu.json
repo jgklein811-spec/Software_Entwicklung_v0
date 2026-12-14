@@ -25,6 +25,12 @@
       "description": { "en": "Seasonal leaves, mustard vinaigrette", "de": "Saisonale Blattsalate, Senf-Vinaigrette" }
     },
     {
+      "id": "pao-de-queijo", "category": "starters", "priceCents": 650, "diet": "vegetarian", "available": true,
+      "allergens": ["milk", "eggs"],
+      "name": { "en": "Pão de queijo", "de": "Pão de queijo" },
+      "description": { "en": "Brazilian cheese bread rolls made with tapioca", "de": "Brasilianische Käsebällchen aus Tapiokamehl" }
+    },
+    {
       "id": "carbonara", "category": "mains", "priceCents": 1390, "diet": null, "available": true,
       "allergens": ["gluten", "eggs", "milk"],
       "name": { "en": "Spaghetti carbonara", "de": "Spaghetti Carbonara" },
@@ -55,6 +61,12 @@
       "description": { "en": "Tomato, mozzarella, basil", "de": "Tomate, Mozzarella, Basilikum" }
     },
     {
+      "id": "feijoada", "category": "mains", "priceCents": 1790, "diet": null, "available": true,
+      "allergens": [],
+      "name": { "en": "Feijoada", "de": "Feijoada" },
+      "description": { "en": "Black bean stew with pork, rice, farofa and orange", "de": "Schwarzer Bohneneintopf mit Schweinefleisch, Reis, Farofa und Orange" }
+    },
+    {
       "id": "tiramisu", "category": "desserts", "priceCents": 690, "diet": "vegetarian", "available": true,
       "allergens": ["gluten", "eggs", "milk"],
       "name": { "en": "Tiramisu", "de": "Tiramisu" },
@@ -83,6 +95,24 @@
       "allergens": ["sulphites"],
       "name": { "en": "House red wine 0.2 l", "de": "Hauswein rot 0,2 l" },
       "description": { "en": "Dry", "de": "Trocken" }
+    },
+        {
+      "id": "augustiner-hell", "category": "drinks", "priceCents": 490, "diet": "vegan", "available": true,
+      "allergens": ["gluten"],
+      "name": { "en": "Augustiner Lagerbier Hell 0.5 l", "de": "Augustiner Lagerbier Hell 0,5 l" },
+      "description": { "en": "Munich helles lager", "de": "Münchner Helles" }
+    },
+    {
+      "id": "veltins", "category": "drinks", "priceCents": 390, "diet": "vegan", "available": true,
+      "allergens": ["gluten"],
+      "name": { "en": "Veltins Pilsener 0.33 l", "de": "Veltins Pilsener 0,33 l" },
+      "description": { "en": "Pilsner from the Sauerland", "de": "Pils aus dem Sauerland" }
+    },
+    {
+      "id": "bitburger", "category": "drinks", "priceCents": 390, "diet": "vegan", "available": true,
+      "allergens": ["gluten"],
+      "name": { "en": "Bitburger Premium Pils 0.33 l", "de": "Bitburger Premium Pils 0,33 l" },
+      "description": { "en": "Pilsner from the Eifel", "de": "Pils aus der Eifel" }
     },
     {
       "id": "espresso", "category": "drinks", "priceCents": 290, "diet": "vegan", "available": true,
