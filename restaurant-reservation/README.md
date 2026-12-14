@@ -115,7 +115,7 @@ from our last run (see [TEST-REPORT.md](TEST-REPORT.md)).
 npm test
 ```
 
-Expected: `# tests 85`, `# pass 85`, `# fail 0`. The tests start their own server with an empty data
+Expected: `# tests 95`, `# pass 95`, `# fail 0`. The tests start their own server with an empty data
 folder and a fixed clock, so the result does not depend on the date.
 
 **b) Robot Framework** (acceptance criteria *no double booking*, *table suitability*, *table size*).
@@ -309,8 +309,9 @@ docs/screenshots/      pictures of the app
 
 ## 8. Known limits (honest list)
 
-- **Browsers:** automatically tested in Chrome only. Firefox, Safari and Edge still need the manual check
-  from the brief (the app uses only standard features that all current browsers support).
+- **Browsers:** automatically tested in Chrome; Firefox, Safari and Edge tested by hand.
+- **Storage error:** if saving fails, the booking can stay behind although the guest got an error – see
+  *Known gaps* in [TEST-REPORT.md](TEST-REPORT.md#5-known-gaps).
 - **HTTPS:** not built in. In the local network, data travels unencrypted. For real use, put it behind a
   reverse proxy with HTTPS (e.g. Caddy) and start with `--trust-proxy` – the online version on Railway does this.
 - **No SMS/e-mail verification:** someone could book with a wrong phone number. The limit of 2 per number

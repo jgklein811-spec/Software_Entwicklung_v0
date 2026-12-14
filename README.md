@@ -36,7 +36,7 @@ From the folder `restaurant-reservation`:
 
 | What | Command | Expected |
 |---|---|---|
-| Automated tests | `npm test` | 85 tests, 85 passed |
+| Automated tests | `npm test` | 95 tests, 95 passed |
 | Robot Framework suites (acceptance criteria) | see [README → 3. Check the results yourself](restaurant-reservation/README.md#3-check-the-results-yourself) | 30 tests, 30 passed |
 | Quality scenario: 50 guests booking at the same time | `npm run loadtest` | PASS, 0 double-booked tables |
 | Demo of the whole workflow in the browser | [README → 2. Demo](restaurant-reservation/README.md#2-demo-for-the-class-follows-the-brief) | as described there |

@@ -101,11 +101,11 @@ describe('Workflow 3a: no table free -> nearest free times', () => {
   });
 
   it('suggests other days when the restaurant is closed', async () => {
-    const res = await srv.get('/api/availability?date=2026-12-07&time=19:00&guests=2'); // Monday = closed
+    const res = await srv.get('/api/availability?date=2026-12-24&time=19:00&guests=2'); // Christmas Eve = closed
     assert.equal(res.status, 422);
     assert.equal(res.body.error.reason, 'CLOSED');
     assert.ok(res.body.error.suggestions.length > 0);
-    assert.ok(res.body.error.suggestions.every((s) => s.date > '2026-12-07'));
+    assert.ok(res.body.error.suggestions.every((s) => s.date > '2026-12-24'));
   });
 });
 
