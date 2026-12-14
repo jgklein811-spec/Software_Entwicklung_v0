@@ -26,8 +26,7 @@ The first full run was on 30 November 2026 (70 tests); rows that were not repeat
 `node server.js --data ./robot-data --now "2026-12-08T10:00"` (how to run it: [README, section 3](README.md#3-check-the-results-yourself)).
 **30 tests, 30 passed, 0 failed.** Report: [`tests/robot/results/report.html`](tests/robot/results/report.html).
 The suites were run twice in a row on the same server: same result (they cancel their own bookings).
-*Not repeated after the opening-hours change (commit `8fc5338`): Python/Robot was not available in that run.
-Please run it again before handing in – the suites book Tue–Wed evenings, which are still open.*
+Repeated on 14 December 2026 after the opening-hours change (commit `8fc5338`): **30 of 30 passed.**
 
 | Suite | Criterion | Result |
 |---|---|---|
