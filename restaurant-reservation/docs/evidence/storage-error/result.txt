@@ -1,0 +1,14 @@
+Storage error reproduction – 2026-12-14T17:58:09.320Z
+App time: 2026-12-08 10:00 (Europe/Berlin), data folder: temporary, empty
+
+1. Created a folder "db.json.tmp" in the data folder -> the next save will fail.
+2. Guest A books T4 on 2026-12-17 19:00 -> HTTP 503 STORAGE_ERROR, reservation ID: none
+   expected 503 without ID: yes
+3. Guest B books the same table -> HTTP 409 TABLE_TAKEN
+   expected 409 TABLE_TAKEN: yes – the table is blocked by a booking A was told had failed
+4. Removed the folder. Guest C books T5 -> HTTP 201
+5. Guest A's booking in db.json: yes (ID 4DWQ-HACB, status booked)
+
+GAP CONFIRMED: Guest A was told the booking failed (503, no ID), but it stays in memory,
+blocks the table for other guests and is written to db.json with the next save.
+A cannot find, change or cancel it, and the restaurant expects a guest who does not know about it.

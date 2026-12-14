@@ -49,8 +49,18 @@ describe('Opening hours and time rules', () => {
   it('lists only bookable start times (reservation must end before closing)', async () => {
     const sat = await srv.get('/api/day?date=2026-12-12');
     assert.deepEqual(sat.body.slots, ['12:00', '12:30', '13:00', '13:30', '17:30', '18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '21:00', '21:30', '22:00']);
+    // Monday is open in the evening (17:30–23:00): last start 21:30 = closing minus 90 min
     const mon = await srv.get('/api/day?date=2026-12-07');
-    assert.equal(mon.body.status, 'CLOSED');
+    assert.equal(mon.body.slots[0], '17:30');
+    assert.equal(mon.body.slots.at(-1), '21:30');
+    // Wednesday is open all day (00:00–24:00): 46 start times from 00:00 to 22:30
+    const wed = await srv.get('/api/day?date=2026-12-09');
+    assert.equal(wed.body.slots.length, 46);
+    assert.equal(wed.body.slots[0], '00:00');
+    assert.equal(wed.body.slots.at(-1), '22:30');
+    // Holidays stay closed
+    const xmas = await srv.get('/api/day?date=2026-12-24');
+    assert.equal(xmas.body.status, 'CLOSED');
   });
 
   it('today: past and too-short-notice times are not offered', async () => {
@@ -61,15 +71,15 @@ describe('Opening hours and time rules', () => {
 
   it('rejects past dates, closed days, holidays, too far ahead and odd times', async () => {
     assert.equal(await reason('date=2026-12-04&time=19:00&guests=2'), 'PAST');
-    assert.equal(await reason('date=2026-12-07&time=19:00&guests=2'), 'CLOSED');
     assert.equal(await reason('date=2026-12-24&time=19:00&guests=2'), 'CLOSED');
+    assert.equal(await reason('date=2026-12-25&time=19:00&guests=2'), 'CLOSED');
     assert.equal(await reason('date=2027-03-01&time=19:00&guests=2'), 'BEYOND_HORIZON');
     assert.equal(await reason('date=2026-12-12&time=19:15&guests=2'), 'INVALID_TIME');
     assert.equal(await reason('date=2026-12-12&time=23:00&guests=2'), 'INVALID_TIME');
   });
 
   it('also enforces these rules when booking directly (not only when searching)', async () => {
-    const res = await srv.post('/api/reservations', booking({ date: '2026-12-07', phone: uniquePhone() }));
+    const res = await srv.post('/api/reservations', booking({ date: '2026-12-24', phone: uniquePhone() }));
     assert.equal(res.status, 422);
     assert.equal(res.body.error.reason, 'CLOSED');
   });
